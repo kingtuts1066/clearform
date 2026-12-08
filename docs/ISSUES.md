@@ -6,9 +6,9 @@
    - Standard PDF Type-1 fonts (`Helvetica`, `Times`, `Courier`) only cover WinAnsi (Western European Latin). `src/pdf/exporter.ts` currently transliterates/sanitizes characters outside WinAnsi so exports never crash.
    - **Planned improvement**: Bundle an open-source subsettable Unicode TrueType font (such as Noto Sans / Noto Sans Arabic via `@pdf-lib/fontkit`, already installed in `package.json`) so Arabic, Urdu, Hindi, Chinese, and Cyrillic overlays embed natively with RTL shaping.
 
-2. **Rasterized Scanned Form Box Detection**
-   - `src/detection/geometry.ts` detects vector boxes, comb grids, checkboxes, and horizontal lines directly from PDF vector content streams. Purely rasterized scanned forms (bitmaps with zero vector drawing commands) rely on local Tesseract OCR for text extraction plus manual overlay placement until image-based line/contour detection is added.
-   - **Planned improvement**: Add a pure-JS Sobel/connected-component raster box & line detector operating on the offscreen rendered canvas for 100% scanned paper forms.
+2. **Rasterized Scanned Form Box Detection — Implemented (Continuous Tuning)**
+   - `src/detection/rasterGeometry.ts` now detects blank lines, rectangular boxes, comb grids, and checkboxes directly from bitmap pixels on photographed paper forms and scanned PDFs.
+   - **Planned improvement**: Add skew-tolerant Hough-line detection for photos captured without using the 4-corner perspective straightening handles.
 
 3. **Zero-Config Bundled Whisper Weights**
    - Local Whisper transcription currently connects to a user-run local `whisper.cpp` HTTP server (`http://localhost:8178/inference`) or a locally installed `whisper-cli` binary + GGML model file configured in Settings (or falls back to OS/Browser Speech Recognition).

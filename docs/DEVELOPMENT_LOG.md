@@ -34,3 +34,13 @@
 - Added React accessibility/disclaimer UI integration test (`tests/app-ui.test.tsx`).
 - Verified `tsc --noEmit` (0 errors), `vitest` (**29/29 tests passing**), and `vite build` (clean production bundle with Cloudflare Pages `_headers` CSP).
 - Added GitHub Actions cross-platform build workflow for Windows (`.msi`/NSIS), macOS (universal `.dmg`/`.app`), and Browser Edition (`dist/`).
+
+### Feature Expansion — Paper Photo Capture & Connected Guidance Hub
+- **Feature 1 (Photo/Camera Paper Form Capture & Raster Detection)**:
+  - Built local 4-corner perspective homography warp & integral-image lighting/shadow cleanup (`src/scan/imageEnhance.ts`) and multi-page A4/Letter PDF generator (`src/scan/photoToPdf.ts`).
+  - Built pure-pixel bitmap line/box/comb/checkbox detector (`src/detection/rasterGeometry.ts`) wired into `src/detection/pipeline.ts` as an automatic fallback for photographed paper forms and scanned PDFs.
+  - Built accessible `PhotoCaptureModal.tsx` with live webcam capture, tremor-friendly 3-second steady timer, multi-page staging, 4-corner handles, and auto-OCR + field detection.
+  - Updated `public/_headers` `Permissions-Policy` to allow local `camera=(self)`.
+- **Feature 2 (Connected Accompanying Guidance Documentation Hub)**:
+  - Added `fflate` for 100% local Word `.docx` XML parsing alongside PDF (+ OCR fallback), sanitized HTML, Markdown, and plain text importers (`src/guidance/importers.ts`) plus a built-in Practice POA official-style guide.
+  - Built offline structural question/section ID matcher (`src/guidance/matcher.ts`) with manual field pinning, integrated directly into `FieldInspector.tsx`, `GuidedModeView.tsx`, and the searchable `GuidanceHubPanel.tsx`.

@@ -87,6 +87,8 @@ export interface OverlayField {
   acroFieldName?: string;
   /** User-facing guidance or plain-language hint */
   helperHint?: string;
+  /** Manually pinned guidance chunk IDs for this field */
+  linkedGuidanceChunkIds?: string[];
   locked?: boolean;
   /** For multilingual workflow: original text in user's preferred language */
   sourceLanguageDraft?: string;
@@ -105,18 +107,23 @@ export interface PageTextData {
   source: 'pdf' | 'ocr';
 }
 
+export type GuidanceSourceFormat = 'pdf' | 'docx' | 'html' | 'txt' | 'md';
+
 export interface GuidanceChunk {
   id: string;
   docId: string;
   docName: string;
   pageNumber: number; // 1-based
   sectionHeading: string;
+  /** Structured section/question identifiers detected in this chunk (e.g. "section 1", "1.2", "part a") */
+  questionIds?: string[];
   text: string;
 }
 
 export interface GuidanceDocument {
   id: string;
   name: string;
+  sourceFormat?: GuidanceSourceFormat;
   pageCount: number;
   addedAt: string;
   chunks: GuidanceChunk[];

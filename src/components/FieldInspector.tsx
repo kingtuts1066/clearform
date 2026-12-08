@@ -10,9 +10,11 @@ import {
   Volume2,
   Mic,
   Sparkles,
+  BookOpen,
 } from 'lucide-react';
 import { useProjectStore } from '../state/projectStore';
 import { useSettingsStore } from '../state/settingsStore';
+import { matchGuidanceForField } from '../guidance/matcher';
 import type { CheckboxStyle, FontFamilyId, OverlayKind, TextAlignment } from '../types';
 
 interface FieldInspectorProps {
@@ -30,6 +32,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
 }) => {
   const overlays = useProjectStore((s) => s.overlays);
   const selectedFieldId = useProjectStore((s) => s.selectedFieldId);
+  const guidanceDocs = useProjectStore((s) => s.guidanceDocs);
   const updateOverlay = useProjectStore((s) => s.updateOverlay);
   const nudgeOverlay = useProjectStore((s) => s.nudgeOverlay);
   const resizeOverlayBy = useProjectStore((s) => s.resizeOverlayBy);
@@ -39,6 +42,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
   const confirmDestructive = useSettingsStore((s) => s.accessibility.confirmDestructive);
 
   const field = overlays.find((f) => f.id === selectedFieldId);
+  const fieldGuidance = matchGuidanceForField(field, guidanceDocs, 1);
 
   if (!field) {
     return (
@@ -198,6 +202,39 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
           </div>
         )}
       </div>
+
+      {/* Auto-Linked Official Guidance (works 100% offline) */}
+      {fieldGuidance.length > 0 && (
+        <div className="card" style={{ borderColor: 'var(--success)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+            <strong style={{ fontSize: '0.88rem', color: 'var(--success)' }}>
+              <BookOpen size={15} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: 5 }} />
+              Official Guidance ({fieldGuidance[0].matchReason})
+            </strong>
+            {onSpeakField && (
+              <button
+                type="button"
+                className="btn btn-compact"
+                onClick={() =>
+                  onSpeakField(
+                    `${fieldGuidance[0].chunk.sectionHeading}. ${fieldGuidance[0].chunk.text}`
+                  )
+                }
+              >
+                <Volume2 size={14} aria-hidden="true" />
+                Read
+              </button>
+            )}
+          </div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            {fieldGuidance[0].chunk.docName} · Page {fieldGuidance[0].chunk.pageNumber} ·{' '}
+            {fieldGuidance[0].chunk.sectionHeading}
+          </div>
+          <p style={{ margin: 0, fontSize: '0.84rem', whiteSpace: 'pre-wrap' }}>
+            {fieldGuidance[0].chunk.text}
+          </p>
+        </div>
+      )}
 
       {/* Field Type & Typography */}
       <div className="card">

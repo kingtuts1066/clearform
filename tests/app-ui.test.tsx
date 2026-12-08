@@ -18,7 +18,17 @@ describe('ClearForm UI accessibility and legal disclaimer workflow', () => {
     // Workspace landmarks & core actions are accessible
     expect(screen.getByRole('heading', { name: /ClearForm/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Open PDF Document/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Scan Paper Form/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Try Built-In Practice Form/i })).toBeInTheDocument();
     expect(screen.getByText(/Local AI \(localhost\)/i)).toBeInTheDocument();
+
+    // Open Connected Guidance Hub tab and load sample official guide
+    fireEvent.click(screen.getByRole('tab', { name: /Guidance/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Load Sample POA Guide/i }));
+    expect(screen.getAllByText(/How-to-Fill-In-Practice-POA-Guide\.txt/i).length).toBeGreaterThan(0);
+
+    // Open Scan Photo / Camera modal cleanly
+    fireEvent.click(screen.getByRole('button', { name: /Scan Paper Form/i }));
+    expect(screen.getByText(/Scan Physical Paper Form/i)).toBeInTheDocument();
   });
 });

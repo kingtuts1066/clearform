@@ -14,7 +14,7 @@ import { useProjectStore } from '../state/projectStore';
 import { useSettingsStore } from '../state/settingsStore';
 import { renderPdfPageToCanvas } from '../pdf/renderer';
 import { visualRectToScreenRect } from '../pdf/coordinates';
-import { retrieveRelevantGuidance } from '../ai/guidanceIndex';
+import { matchGuidanceForField } from '../guidance/matcher';
 import { speakTextAloud } from '../speech/tts';
 import type { AiExplanationResult } from '../types';
 
@@ -86,11 +86,7 @@ export const GuidedModeView: React.FC<GuidedModeViewProps> = ({
     );
   }
 
-  const localGuidance = retrieveRelevantGuidance(
-    `${field.label} ${field.category}`,
-    guidanceDocs,
-    2
-  );
+  const localGuidance = matchGuidanceForField(field, guidanceDocs, 2);
   const activeExplanation = explanation?.fieldId === field.id ? explanation : null;
   const goToIndex = (idx: number) => {
     const next = overlays[idx];
@@ -168,16 +164,19 @@ export const GuidedModeView: React.FC<GuidedModeViewProps> = ({
             </div>
           )}
 
-          {/* Cited official guidance */}
+          {/* Cited official guidance (auto-matched by question/section ID or pinned) */}
           {localGuidance.length > 0 && (
             <div className="card" style={{ borderColor: 'var(--success)' }}>
-              <span className="badge badge-success">Official Guidance Reference</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                <span className="badge badge-success">Official Connected Guidance</span>
+                <span className="badge">{localGuidance[0].matchReason}</span>
+              </div>
               {localGuidance.map((hit) => (
                 <div key={hit.chunk.id} style={{ fontSize: '0.9rem' }}>
                   <strong>
                     {hit.chunk.docName} — Page {hit.chunk.pageNumber} ({hit.chunk.sectionHeading})
                   </strong>
-                  <p style={{ margin: '0.2rem 0 0' }}>{hit.chunk.text}</p>
+                  <p style={{ margin: '0.2rem 0 0', whiteSpace: 'pre-wrap' }}>{hit.chunk.text}</p>
                 </div>
               ))}
             </div>

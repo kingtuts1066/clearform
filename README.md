@@ -13,6 +13,13 @@ Built with **Rust + Tauri v2** for **Windows (PC) & macOS** standalone desktop a
   - Supports single-line text, multiline wrapped text, individual character **comb boxes** (e.g., `DDMMYYYY` dates and postcodes), checkboxes (`✓`, `✕`, `●`), dates, and physical signature reminders.
   - Exact coordinate transformations across all PDF rotations (`0°`, `90°`, `180°`, `270°`), arbitrary page dimensions (A4, US Letter, etc.), and cropped `CropBox` regions.
   - Undo/Redo, Copy/Paste, automatic local draft recovery, and printable PDF export.
+- **Physical Paper Form Photo & Camera Scanning**
+  - Photograph a paper form directly with a webcam/device camera (with a tremor-friendly 3-second steady timer) or import phone photos (JPG, PNG, WebP).
+  - Local 4-corner perspective straightening, shadow/lighting cleanup (*Clean Document Scan* and *High-Contrast B&W*), and multi-page conversion into printable A4 or US Letter PDFs.
+  - Pixel-level **raster form field detection** + local Tesseract OCR automatically finds blank lines, entry boxes, comb character grids, checkboxes, and signature areas on photographed and scanned paper forms.
+- **Connected Accompanying Guidance Documentation Hub**
+  - Import accompanying *"How to fill in this form"* booklets in **PDF** (with automatic OCR for scanned guides), **Word (`.docx`)**, **HTML**, **Markdown (`.md`)**, and **Text (`.txt`)** formats 100% locally.
+  - Automatically links each form field to matching official instructions by question/section number (`1.2`, `Section 2`, `Part A`) and keyword relevance — working completely offline with zero AI required, plus manual section pinning, Read Aloud (TTS), full-text search, and one-click AI plain-language simplification.
 - **Intelligent Automatic Form Detection & Local OCR**
   - Extracts native AcroForm widgets automatically.
   - Analyzes PDF vector geometry (with full CTM graphics-state tracking) to detect horizontal blank lines, rectangular entry boxes, adjacent character comb grids, and checkboxes.

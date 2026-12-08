@@ -1,11 +1,11 @@
 /**
  * Local Supporting Guidance Document Indexer & BM25 Retriever (Section 7).
  *
- * Indexes companion reference PDFs (e.g., official government guidance booklets)
- * into section-tagged page chunks and retrieves the most relevant excerpts locally
- * with exact document name, page number, and section heading citations.
+ * Indexes companion reference documents (PDF, DOCX, HTML, TXT, Markdown)
+ * into section-tagged page chunks with extracted question/section IDs and retrieves
+ * the most relevant excerpts locally with exact document, page, and section citations.
  */
-import type { GuidanceChunk, GuidanceDocument } from '../types';
+import type { GuidanceChunk, GuidanceDocument, GuidanceSourceFormat } from '../types';
 import { makeId } from '../state/projectStore';
 
 const STOP_WORDS = new Set([
@@ -23,8 +23,29 @@ export function tokenize(text: string): string[] {
 }
 
 /**
- * Splits a page's text into logical section chunks, detecting headings like
- * "Section 1: ...", "Part A — ...", or numbered headings.
+ * Extracts normalized structural form references like "1.2", "section 2", "part a",
+ * "question 4", or "box 3b" from a field label or guidance section.
+ */
+export function extractQuestionIdentifiers(text: string): string[] {
+  const found = new Set<string>();
+  const lower = text.toLowerCase();
+
+  // Dotted question numbers like 1.1, 2.3, 10.4 (avoid matching dates like 14.05.1952)
+  for (const m of lower.matchAll(/(?:^|[\s(])(\d{1,2}\.\d{1,2})(?![.\d])/g)) {
+    found.add(m[1]);
+  }
+  // Section / Part / Chapter / Question / Box numbers
+  for (const m of lower.matchAll(/\b(section|part|chapter|question|q|box)\s*([0-9]+[a-z]?|[a-z])(?=\b|[:.)\s-])/g)) {
+    const kind = m[1] === 'q' ? 'question' : m[1];
+    found.add(`${kind} ${m[2]}`);
+  }
+
+  return Array.from(found);
+}
+
+/**
+ * Splits a document's pages into logical section/question chunks, detecting headings
+ * like "Section 1: ...", "1.2 Date of birth", "Part A — ...", or Markdown "# Heading".
  */
 export function chunkGuidancePages(
   docId: string,
@@ -38,41 +59,46 @@ export function chunkGuidancePages(
     const normalized = page.text.replace(/\r\n/g, '\n').trim();
     if (!normalized) continue;
 
-    // Split around Section / Part headings while preserving them
-    const segments = normalized.split(/(?=(?:^|\n|\s)(?:Section|Part|Chapter)\s+[0-9A-Z]+[:.\s-])/gi);
+    // Split around Section / Part / Markdown / numbered sub-question headings
+    const segments = normalized.split(
+      /(?=(?:^|\n)(?:#{1,4}\s+|(?:Section|Part|Chapter|Question)\s+[0-9A-Z]+[:.\s-]|\d{1,2}\.\d{1,2}\s+))|(?=\s(?:Section|Part|Chapter)\s+[0-9A-Z]+[:.\s-])/gi
+    );
 
     for (const rawSeg of segments) {
       const seg = rawSeg.trim();
       if (!seg) continue;
 
-      const headingMatch = seg.match(/^((?:Section|Part|Chapter)\s+[0-9A-Z]+[^\n.]{0,70})/i);
+      const mdMatch = seg.match(/^#{1,4}\s+([^\n]{2,90})/);
+      const headingMatch =
+        mdMatch ??
+        seg.match(/^((?:Section|Part|Chapter|Question)\s+[0-9A-Z]+[^\n.]{0,75})/i) ??
+        seg.match(/^(\d{1,2}\.\d{1,2}\s+[^\n.]{2,70})/);
+
       if (headingMatch) {
-        activeHeading = headingMatch[1].trim();
+        activeHeading = headingMatch[1].replace(/^#+\s*/, '').trim();
       }
 
-      // Break very long sections into ~850-character overlapping windows
       const maxLen = 850;
-      if (seg.length <= maxLen) {
+      const pushChunk = (body: string) => {
+        const questionIds = extractQuestionIdentifiers(`${activeHeading} ${body}`);
         chunks.push({
           id: makeId('gchk'),
           docId,
           docName,
           pageNumber: page.pageNumber,
           sectionHeading: activeHeading,
-          text: seg,
+          questionIds,
+          text: body,
         });
+      };
+
+      if (seg.length <= maxLen) {
+        pushChunk(seg);
       } else {
         for (let start = 0; start < seg.length; start += 700) {
           const slice = seg.slice(start, start + maxLen).trim();
           if (slice.length > 20) {
-            chunks.push({
-              id: makeId('gchk'),
-              docId,
-              docName,
-              pageNumber: page.pageNumber,
-              sectionHeading: activeHeading,
-              text: slice,
-            });
+            pushChunk(slice);
           }
         }
       }
@@ -84,12 +110,14 @@ export function chunkGuidancePages(
 
 export function createGuidanceDocumentFromPages(
   name: string,
-  pages: Array<{ pageNumber: number; text: string }>
+  pages: Array<{ pageNumber: number; text: string }>,
+  sourceFormat: GuidanceSourceFormat = 'pdf'
 ): GuidanceDocument {
   const id = makeId('gdoc');
   return {
     id,
     name,
+    sourceFormat,
     pageCount: pages.length,
     addedAt: new Date().toISOString(),
     chunks: chunkGuidancePages(id, name, pages),
@@ -120,7 +148,6 @@ export function retrieveRelevantGuidance(
   const avgLen =
     chunkTokens.reduce((acc, toks) => acc + toks.length, 0) / Math.max(1, N);
 
-  // Document frequency per term
   const df = new Map<string, number>();
   for (const toks of chunkTokens) {
     const unique = new Set(toks);

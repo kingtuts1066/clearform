@@ -18,6 +18,7 @@ import {
   PenTool,
   MousePointer2,
   Upload,
+  Camera,
 } from 'lucide-react';
 import { useProjectStore } from '../state/projectStore';
 import { useSettingsStore } from '../state/settingsStore';
@@ -28,6 +29,7 @@ import type { OverlayField, OverlayKind } from '../types';
 interface PdfWorkspaceProps {
   pdfProxy: PDFDocumentProxy | null;
   onOpenPdfTrigger: () => void;
+  onScanPhotoTrigger: () => void;
   onLoadSamplePoa: () => void;
 }
 
@@ -48,6 +50,7 @@ const TOOL_BUTTONS: Array<{
 export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
   pdfProxy,
   onOpenPdfTrigger,
+  onScanPhotoTrigger,
   onLoadSamplePoa,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -370,6 +373,10 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
               <button type="button" className="btn btn-primary" onClick={onOpenPdfTrigger}>
                 <Upload size={18} aria-hidden="true" />
                 Open PDF Document
+              </button>
+              <button type="button" className="btn btn-primary" onClick={onScanPhotoTrigger}>
+                <Camera size={18} aria-hidden="true" />
+                Scan Paper Form (Photo / Camera)
               </button>
               <button type="button" className="btn" onClick={onLoadSamplePoa}>
                 Try Built-In Practice Form (Fictional POA)

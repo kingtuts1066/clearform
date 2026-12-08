@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FileUp,
+  Camera,
+  BookOpen,
   FolderOpen,
   Save,
   Download,
@@ -17,23 +19,30 @@ import { useProjectStore } from './state/projectStore';
 import { useSettingsStore } from './state/settingsStore';
 import { computeSha256Hex, isEncryptedEnvelope } from './platform/webCrypto';
 import { isLoopbackEndpoint, platform } from './platform/adapter';
-import { extractPageText, loadPdfDocument, type LoadedPdfHandle } from './pdf/renderer';
+import {
+  extractPageText,
+  loadPdfDocument,
+  renderPageToOffscreenCanvas,
+  type LoadedPdfHandle,
+} from './pdf/renderer';
 import { exportCompletedPdf } from './pdf/exporter';
 import { createSamplePracticePoaPdf } from './pdf/samplePoa';
 import { detectAllFormFields } from './detection/pipeline';
 import { pageLikelyNeedsOcr, runLocalOcrOnPage } from './detection/ocr';
-import { explainFieldWithAi } from './ai/client';
+import { askDocumentQuestionWithAi, explainFieldWithAi } from './ai/client';
 import { startDictationSession, type ActiveDictationSession } from './speech/stt';
 import { parseVoiceUtterance } from './speech/commands';
 import { speakTextAloud } from './speech/tts';
 import { LeftSidebar } from './components/LeftSidebar';
 import { PdfWorkspace } from './components/PdfWorkspace';
 import { FieldInspector } from './components/FieldInspector';
+import { GuidanceHubPanel } from './components/GuidanceHubPanel';
 import { AiAssistantPanel } from './components/AiAssistantPanel';
 import { GuidedModeView } from './components/GuidedModeView';
 import { ValidationModal } from './components/ValidationModal';
 import { SettingsModal } from './components/SettingsModal';
 import { DisclaimerModal } from './components/DisclaimerModal';
+import { PhotoCaptureModal } from './components/PhotoCaptureModal';
 import type { AiExplanationResult, ProjectFile } from './types';
 
 export const App: React.FC = () => {
@@ -43,11 +52,12 @@ export const App: React.FC = () => {
   const dictationRef = useRef<ActiveDictationSession | null>(null);
 
   const [pdfReadyVersion, setPdfReadyVersion] = useState(0);
-  const [rightTab, setRightTab] = useState<'field' | 'assistant'>('field');
+  const [rightTab, setRightTab] = useState<'field' | 'guidance' | 'assistant'>('field');
   const [guidedMode, setGuidedMode] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [validationOpen, setValidationOpen] = useState(false);
   const [disclaimerOpen, setDisclaimerOpen] = useState(false);
+  const [photoModalOpen, setPhotoModalOpen] = useState(false);
 
   const [busyBanner, setBusyBanner] = useState<string | null>(null);
   const [isDictating, setIsDictating] = useState(false);
@@ -62,6 +72,7 @@ export const App: React.FC = () => {
   const currentPage = useProjectStore((s) => s.currentPage);
   const pageTexts = useProjectStore((s) => s.pageTexts);
   const overlays = useProjectStore((s) => s.overlays);
+  const guidanceDocs = useProjectStore((s) => s.guidanceDocs);
   const selectedFieldId = useProjectStore((s) => s.selectedFieldId);
   const dirty = useProjectStore((s) => s.dirty);
   const lastSavedAt = useProjectStore((s) => s.lastSavedAt);
@@ -195,17 +206,98 @@ export const App: React.FC = () => {
   };
 
   const handleDetectFields = async () => {
-    if (!originalPdfBytes) return;
-    setBusyBanner('Detecting form fields (AcroForm + Geometry + Labels)…');
+    const bytes = useProjectStore.getState().originalPdfBytes;
+    const handle = pdfHandleRef.current;
+    if (!bytes) return;
+    setBusyBanner('Detecting form fields (AcroForm + Vector + Scanned Image Geometry)…');
     try {
       const latestTexts = useProjectStore.getState().pageTexts;
-      const summary = await detectAllFormFields(originalPdfBytes, latestTexts);
+      const latestGeoms = useProjectStore.getState().geometries;
+      const summary = await detectAllFormFields(bytes, latestTexts, {
+        geometries: latestGeoms,
+        renderPageCanvas: handle
+          ? (pageIndex) => renderPageToOffscreenCanvas(handle.proxy, pageIndex, 1.8)
+          : undefined,
+      });
       addDetectedOverlays(summary.fields, true);
       announce(
-        `Detected ${summary.fields.length} fields (${summary.acroFormCount} native AcroForm, ${summary.geometryCount} geometric).`
+        `Detected ${summary.fields.length} fields (${summary.acroFormCount} native AcroForm, ${summary.geometryCount} vector, ${summary.rasterCount} scanned image).`
       );
     } catch (err) {
       window.alert(`Field detection failed: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setBusyBanner(null);
+    }
+  };
+
+  const handleScannedPhotoPdfReady = async (params: {
+    fileName: string;
+    pdfBytes: Uint8Array;
+    autoOcrAndDetect: boolean;
+  }) => {
+    await openPdfFromBytes(params.fileName, params.pdfBytes);
+    if (!params.autoOcrAndDetect) return;
+
+    const handle = pdfHandleRef.current;
+    const geoms = useProjectStore.getState().geometries;
+    if (!handle) return;
+
+    try {
+      for (let i = 0; i < handle.pageCount; i++) {
+        setBusyBanner(`Running local OCR on photographed page ${i + 1} of ${handle.pageCount}…`);
+        const ocrData = await runLocalOcrOnPage(handle.proxy, i, geoms[i], 'eng', (ev) => {
+          setBusyBanner(
+            `Local OCR (Page ${ev.pageIndex + 1}/${handle.pageCount}): ${ev.status} (${Math.round(
+              ev.progress * 100
+            )}%)`
+          );
+        });
+        setPageText(i, ocrData);
+      }
+      await handleDetectFields();
+    } catch (err) {
+      window.alert(
+        `Scanned PDF loaded, but automatic OCR/detection encountered an error: ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      );
+    } finally {
+      setBusyBanner(null);
+    }
+  };
+
+  const handleSimplifyGuidanceRule = async (guidanceText: string, sectionHeading: string) => {
+    setRightTab('assistant');
+    setBusyBanner('Asking local AI to simplify official guidance rule…');
+    try {
+      const res = await askDocumentQuestionWithAi({
+        ai,
+        question: `Explain this official form guidance rule ("${sectionHeading}") in very simple, short everyday language: ${guidanceText.slice(0, 900)}`,
+        pageText: pageTexts[currentPage],
+        guidanceDocs,
+        activeField: overlays.find((f) => f.id === selectedFieldId),
+      });
+      setExplanation({
+        fieldId: selectedFieldId ?? undefined,
+        plainLanguageExplanation: res.answer,
+        requiredInformation: `Based on official guidance section: ${sectionHeading}`,
+        formattingSuggestion: 'Check the original official guidance wording before completing.',
+        exampleAnswer: '',
+        officialGuidanceQuotes: [
+          {
+            docName: 'Connected Guidance',
+            pageNumber: 1,
+            sectionHeading,
+            quote: guidanceText,
+          },
+        ],
+        aiInterpretationNote: 'Plain-language summary generated locally — not legal advice.',
+        rawText: res.answer,
+        model: res.model,
+        isLocal: res.isLocal,
+      });
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : String(err));
     } finally {
       setBusyBanner(null);
     }
@@ -452,6 +544,27 @@ export const App: React.FC = () => {
             <FileUp size={17} aria-hidden="true" />
             Open PDF
           </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setPhotoModalOpen(true)}
+            title="Take a photo of a physical paper form or import photos to detect and fill it in"
+          >
+            <Camera size={17} aria-hidden="true" />
+            Scan Photo
+          </button>
+          <button
+            type="button"
+            className={`btn ${rightTab === 'guidance' ? 'btn-active' : ''}`}
+            onClick={() => {
+              setGuidedMode(false);
+              setRightTab('guidance');
+            }}
+            title="Import & browse connected 'How to fill in this form' guidance documents"
+          >
+            <BookOpen size={17} aria-hidden="true" />
+            Guidance ({guidanceDocs.length})
+          </button>
           <input
             ref={pdfInputRef}
             type="file"
@@ -594,10 +707,11 @@ export const App: React.FC = () => {
           <PdfWorkspace
             pdfProxy={pdfHandleRef.current?.proxy ?? null}
             onOpenPdfTrigger={handleOpenPdfTrigger}
+            onScanPhotoTrigger={() => setPhotoModalOpen(true)}
             onLoadSamplePoa={handleLoadSamplePoa}
           />
 
-          <aside className="panel panel-right" aria-label="Field editor and AI document assistant">
+          <aside className="panel panel-right" aria-label="Field editor, connected guidance, and AI assistant">
             <div className="panel-tabs" role="tablist" aria-label="Right inspector tabs">
               <button
                 type="button"
@@ -606,7 +720,17 @@ export const App: React.FC = () => {
                 aria-selected={rightTab === 'field'}
                 onClick={() => setRightTab('field')}
               >
-                Field Editor
+                Field
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className="panel-tab"
+                aria-selected={rightTab === 'guidance'}
+                onClick={() => setRightTab('guidance')}
+              >
+                <BookOpen size={14} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                Guidance ({guidanceDocs.length})
               </button>
               <button
                 type="button"
@@ -615,8 +739,8 @@ export const App: React.FC = () => {
                 aria-selected={rightTab === 'assistant'}
                 onClick={() => setRightTab('assistant')}
               >
-                <Sparkles size={15} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: 4 }} />
-                AI, Voice &amp; Guidance
+                <Sparkles size={14} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                AI &amp; Voice
               </button>
             </div>
 
@@ -630,6 +754,8 @@ export const App: React.FC = () => {
                   onAskAiForField={handleExplainCurrentField}
                   isDictating={isDictating}
                 />
+              ) : rightTab === 'guidance' ? (
+                <GuidanceHubPanel onAskAiSimplify={handleSimplifyGuidanceRule} />
               ) : (
                 <AiAssistantPanel
                   isDictating={isDictating}
@@ -683,6 +809,12 @@ export const App: React.FC = () => {
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         onRestoreDraft={handleRestoreDraft}
+      />
+
+      <PhotoCaptureModal
+        open={photoModalOpen}
+        onClose={() => setPhotoModalOpen(false)}
+        onCompletePdf={handleScannedPhotoPdfReady}
       />
     </div>
   );
