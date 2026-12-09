@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Help Us Improve ClearForm — Feedback &amp; Charity Enquiries</title>
+    <meta
+      name="description"
+      content="Share anonymous feedback, report a problem, suggest a feature, or contact ClearForm about charity and organisational accessibility partnerships."
+    />
+    <meta name="author" content="David Evans" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0f294a" />
+    <link rel="canonical" href="https://clear-form.uk/feedback.html" />
+    <link rel="icon" type="image/png" href="/clearform-logo.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ClearForm" />
+    <meta property="og:url" content="https://clear-form.uk/feedback.html" />
+    <meta property="og:title" content="Help Us Improve ClearForm — Feedback &amp; Enquiries" />
+    <meta
+      property="og:description"
+      content="ClearForm is free, open-source and built to make paperwork accessible to everyone. Share anonymous feedback or charity enquiries."
+    />
+    <meta property="og:image" content="https://clear-form.uk/clearform-logo.png" />
+
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <script src="/feedback.js" defer></script>
+
+    <style>
+      :root,
+      [data-theme='light'] {
+        --bg-app: #f4f6f9;
+        --bg-panel: #ffffff;
+        --bg-subtle: #edf1f7;
+        --text-primary: #0f172a;
+        --text-secondary: #334155;
+        --text-muted: #475569;
+        --border-color: #cbd5e1;
+        --border-strong: #64748b;
+        --accent: #1d4ed8;
+        --accent-hover: #1e40af;
+        --accent-contrast: #ffffff;
+        --accent-soft: #dbeafe;
+        --success: #047857;
+        --success-soft: #d1fae5;
+        --warning: #92400e;
+        --warning-soft: #fef3c7;
+        --danger: #b91c1c;
+        --danger-soft: #fee2e2;
+        --focus-ring: #f59e0b;
+        --ui-scale: 1;
+      }
+
+      [data-theme='high-contrast-light'] {
+        --bg-app: #ffffff;
+        --bg-panel: #ffffff;
+        --bg-subtle: #f1f5f9;
+        --text-primary: #000000;
+        --text-secondary: #000000;
+        --text-muted: #1e293b;
+        --border-color: #000000;
+        --border-strong: #000000;
+        --accent: #0000ee;
+        --accent-hover: #0000aa;
+        --accent-contrast: #ffffff;
+        --accent-soft: #e0e7ff;
+        --success: #005a00;
+        --success-soft: #dcfce7;
+        --warning: #7c2d12;
+        --warning-soft: #fef08a;
+        --danger: #a00000;
+        --danger-soft: #fecaca;
+        --focus-ring: #ff6600;
+      }
+
+      [data-theme='dark'] {
+        --bg-app: #0b1120;
+        --bg-panel: #111827;
+        --bg-subtle: #1f2937;
+        --text-primary: #f8fafc;
+        --text-secondary: #e2e8f0;
+        --text-muted: #94a3b8;
+        --border-color: #334155;
+        --border-strong: #64748b;
+        --accent: #60a5fa;
+        --accent-hover: #93c5fd;
+        --accent-contrast: #0f172a;
+        --accent-soft: #1e3a5f;
+        --success: #34d399;
+        --success-soft: #064e3b;
+        --warning: #fbbf24;
+        --warning-soft: #422006;
+        --danger: #f87171;
+        --danger-soft: #7f1d1d;
+        --focus-ring: #fde047;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        font-size: calc(16px * var(--ui-scale));
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg-app);
+        color: var(--text-primary);
+        line-height: 1.55;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--focus-ring) !important;
+        outline-offset: 2px;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        background: var(--accent);
+        color: var(--accent-contrast);
+        padding: 0.75rem 1.25rem;
+        font-weight: 700;
+        text-decoration: none;
+        z-index: 100;
+      }
+
+      .skip-link:focus {
+        left: 0.5rem;
+        top: 0.5rem;
+      }
+
+      .site-header {
+        background: var(--bg-panel);
+        border-bottom: 2px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+
+      .header-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0.65rem 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .logo-link {
+        display: inline-flex;
+        align-items: center;
+        background: #ffffff;
+        padding: 0.25rem 0.65rem;
+        border-radius: 0.55rem;
+        text-decoration: none;
+      }
+
+      .logo-link img {
+        height: 38px;
+        width: auto;
+        display: block;
+      }
+
+      .header-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        min-height: 48px;
+        padding: 0.55rem 1rem;
+        border-radius: 0.55rem;
+        border: 2px solid var(--border-color);
+        background: var(--bg-panel);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .btn:hover:not(:disabled) {
+        background: var(--bg-subtle);
+        border-color: var(--border-strong);
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .btn-compact {
+        min-height: 40px;
+        padding: 0.35rem 0.75rem;
+        font-size: 0.88rem;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: var(--accent-contrast);
+        border-color: var(--accent);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+
+      .btn-danger {
+        background: var(--danger-soft);
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+
+      main {
+        flex: 1;
+        max-width: 820px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 3rem;
+      }
+
+      .hero-card {
+        background: var(--bg-panel);
+        border: 2px solid var(--border-color);
+        border-radius: 0.95rem;
+        padding: 1.75rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .hero-card h1 {
+        margin: 0 0 0.5rem;
+        font-size: clamp(1.65rem, 3vw, 2.2rem);
+        line-height: 1.2;
+      }
+
+      .hero-card p {
+        margin: 0;
+        font-size: 1.05rem;
+        color: var(--text-secondary);
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .org-callout {
+        background: var(--success-soft);
+        border: 2px solid var(--success);
+        border-radius: 0.85rem;
+        padding: 1.1rem 1.25rem;
+        margin-bottom: 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.85rem;
+      }
+
+      .org-callout strong {
+        display: block;
+        color: var(--success);
+        font-size: 1rem;
+        margin-bottom: 0.2rem;
+      }
+
+      .org-callout p {
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--text-primary);
+        max-width: 540px;
+      }
+
+      .form-card {
+        background: var(--bg-panel);
+        border: 2px solid var(--border-color);
+        border-radius: 0.95rem;
+        padding: 1.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.35rem;
+      }
+
+      fieldset {
+        border: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      legend,
+      .field-label {
+        display: block;
+        font-weight: 800;
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+      }
+
+      .field-hint {
+        margin: 0 0 0.55rem;
+        font-size: 0.88rem;
+        color: var(--text-muted);
+      }
+
+      .topic-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+      }
+
+      @media (max-width: 620px) {
+        .topic-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .topic-option {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-height: 54px;
+        padding: 0.7rem 0.9rem;
+        border: 2px solid var(--border-color);
+        border-radius: 0.65rem;
+        background: var(--bg-app);
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+
+      .topic-option:has(input:checked) {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .topic-option input[type='radio'] {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        accent-color: var(--accent);
+      }
+
+      .org-fields-box {
+        background: var(--bg-subtle);
+        border: 2px solid var(--accent);
+        border-radius: 0.75rem;
+        padding: 1rem 1.15rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.9rem;
+      }
+
+      @media (max-width: 620px) {
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .input,
+      .select,
+      .textarea {
+        width: 100%;
+        min-height: 48px;
+        padding: 0.6rem 0.85rem;
+        border-radius: 0.55rem;
+        border: 2px solid var(--border-color);
+        background: var(--bg-panel);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 1rem;
+      }
+
+      .textarea {
+        min-height: 155px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+
+      .voice-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.55rem;
+        margin-bottom: 0.55rem;
+      }
+
+      .voice-status {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .privacy-warning {
+        background: var(--warning-soft);
+        border: 2px solid var(--warning);
+        border-radius: 0.65rem;
+        padding: 0.85rem 1rem;
+        font-size: 0.94rem;
+        color: var(--text-primary);
+      }
+
+      .privacy-warning strong {
+        color: var(--warning);
+      }
+
+      .consent-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 0.65rem;
+        background: var(--bg-subtle);
+        cursor: pointer;
+      }
+
+      .consent-box input[type='checkbox'] {
+        width: 24px;
+        height: 24px;
+        margin-top: 2px;
+        flex-shrink: 0;
+        accent-color: var(--accent);
+      }
+
+      .status-banner {
+        border-radius: 0.75rem;
+        padding: 1rem 1.2rem;
+        font-weight: 700;
+      }
+
+      .status-banner.success {
+        background: var(--success-soft);
+        border: 2px solid var(--success);
+        color: var(--success);
+      }
+
+      .status-banner.error {
+        background: var(--danger-soft);
+        border: 2px solid var(--danger);
+        color: var(--danger);
+      }
+
+      /* Honeypot hidden from both sighted users and screen readers */
+      .hp-field {
+        position: absolute;
+        left: -9999px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+
+      footer {
+        background: var(--bg-panel);
+        border-top: 2px solid var(--border-color);
+        padding: 1.25rem;
+        font-size: 0.88rem;
+        color: var(--text-muted);
+      }
+
+      .footer-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#feedback-main">Skip to feedback form</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="logo-link" aria-label="Return to ClearForm Home">
+          <img src="/clearform-logo.png" alt="ClearForm" width="1024" height="682" />
+        </a>
+
+        <div class="header-controls">
+          <button type="button" id="theme-toggle" class="btn btn-compact">Theme</button>
+          <button type="button" id="font-smaller" class="btn btn-compact" aria-label="Decrease text size">A−</button>
+          <button type="button" id="font-larger" class="btn btn-compact" aria-label="Increase text size">A+</button>
+          <a href="/" class="btn btn-compact">Back to ClearForm</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="feedback-main">
+      <section class="hero-card" aria-labelledby="feedback-heading">
+        <h1 id="feedback-heading">Help us improve ClearForm</h1>
+        <p>
+          ClearForm is free, open-source and built to make paperwork accessible to everyone. Your
+          feedback helps shape its future.
+        </p>
+        <div class="pill-row">
+          <span class="pill">Anonymous feedback welcome</span>
+          <span class="pill">Voice dictation supported</span>
+          <span class="pill">No puzzle CAPTCHAs</span>
+        </div>
+      </section>
+
+      <section class="org-callout" aria-label="Charities and support organisations">
+        <div>
+          <strong>Are you a charity, advice service, or community organisation?</strong>
+          <p>
+            If you support people with paperwork and would like to test ClearForm, recommend it to
+            clients, or suggest real-world forms we should improve support for, we’d love to hear
+            from you.
+          </p>
+        </div>
+        <button type="button" id="select-org-btn" class="btn btn-compact">
+          Start Organisation Enquiry
+        </button>
+      </section>
+
+      <div id="form-status" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+      <form
+        id="feedback-form"
+        class="form-card"
+        action="/api/feedback"
+        method="POST"
+        novalidate
+      >
+        <!-- Topic selection -->
+        <fieldset>
+          <legend>What would you like to tell us?</legend>
+          <div class="topic-grid">
+            <label class="topic-option">
+              <input type="radio" name="topic" value="General feedback" checked required />
+              <span>General feedback</span>
+            </label>
+            <label class="topic-option">
+              <input type="radio" name="topic" value="Report a problem" />
+              <span>Report a problem</span>
+            </label>
+            <label class="topic-option">
+              <input type="radio" name="topic" value="Suggest a feature" />
+              <span>Suggest a feature</span>
+            </label>
+            <label class="topic-option">
+              <input type="radio" name="topic" value="Share how ClearForm helped me" />
+              <span>Share how ClearForm helped me</span>
+            </label>
+            <label class="topic-option">
+              <input type="radio" name="topic" value="Charity or organisational enquiry" />
+              <span>Charity or organisational enquiry</span>
+            </label>
+            <label class="topic-option">
+              <input type="radio" name="topic" value="Something else" />
+              <span>Something else</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Conditional Charity / Organisation Details -->
+        <div id="org-fields" class="org-fields-box hidden" aria-live="polite">
+          <div>
+            <label for="organisation" class="field-label">Organisation or charity name (optional)</label>
+            <input
+              id="organisation"
+              name="organisation"
+              type="text"
+              maxlength="160"
+              class="input"
+              placeholder="e.g., Citizens Advice, Age UK local branch, disability advocacy group"
+            />
+          </div>
+          <div>
+            <label for="orgInterest" class="field-label">How would you like to connect? (optional)</label>
+            <select id="orgInterest" name="orgInterest" class="select">
+              <option value="">Choose an option…</option>
+              <option value="Testing ClearForm with staff or clients">Testing ClearForm with staff or clients</option>
+              <option value="Recommending ClearForm to people we support">Recommending ClearForm to people we support</option>
+              <option value="Suggesting specific forms or guidance packs">Suggesting specific forms or guidance packs</option>
+              <option value="Accessibility review or partnership">Accessibility review or partnership</option>
+              <option value="Other organisational enquiry">Other organisational enquiry</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Anonymous-friendly optional contact fields -->
+        <div>
+          <p class="field-hint" style="margin-bottom: 0.75rem;">
+            <strong>You can stay completely anonymous.</strong> Leave your name and email blank
+            unless you would like a reply.
+          </p>
+          <div class="two-col">
+            <div>
+              <label for="name" class="field-label">Your name (optional)</label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                maxlength="120"
+                autocomplete="name"
+                class="input"
+                placeholder="Leave blank to stay anonymous"
+              />
+            </div>
+            <div>
+              <label for="email" class="field-label">Email address (optional)</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                maxlength="200"
+                autocomplete="email"
+                class="input"
+                placeholder="Only if you would like a reply"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Message with accessible Voice Dictation & Read Back -->
+        <div>
+          <label for="message" class="field-label">Your message</label>
+          <div class="voice-toolbar">
+            <button type="button" id="dictate-btn" class="btn btn-compact">
+              🎤 Speak Your Message (Voice Dictation)
+            </button>
+            <button type="button" id="readback-btn" class="btn btn-compact">
+              🔊 Read Message Aloud
+            </button>
+            <span id="voice-status" class="voice-status" aria-live="polite"></span>
+          </div>
+
+          <textarea
+            id="message"
+            name="message"
+            class="textarea"
+            required
+            minlength="5"
+            maxlength="5000"
+            placeholder="Tell us what worked well, what felt difficult, or how we can make ClearForm better for you…"
+          ></textarea>
+        </div>
+
+        <!-- Clear Privacy Reminder -->
+        <div class="privacy-warning" role="note">
+          <strong>Privacy reminder:</strong> Please do not include completed forms, medical records
+          or sensitive personal information.
+        </div>
+
+        <!-- Optional Permission to Publish Consent -->
+        <label class="consent-box">
+          <input id="publishConsent" name="publishConsent" type="checkbox" value="true" />
+          <span>
+            <strong>Permission to publish (optional):</strong> I give permission for ClearForm to
+            share my feedback as an anonymous (or first-name) testimonial on
+            <code>clear-form.uk</code> or GitHub to help others discover the tool. Leave unchecked
+            to keep your message private.
+          </span>
+        </label>
+
+        <!-- Honeypot anti-spam trap -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="website">Leave this blank</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <!-- Cloudflare Turnstile (Non-puzzle accessibility-friendly spam protection) -->
+        <div>
+          <div
+            id="turnstile-container"
+            data-sitekey="0x4AAAAAAGn5tyukzhBkXauc"
+            data-action="feedback"
+          ></div>
+          <p class="field-hint" style="margin-top: 0.4rem; margin-bottom: 0;">
+            Protected by Cloudflare Turnstile — automatic spam protection with no image puzzles.
+          </p>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+          <button type="submit" id="submit-btn" class="btn btn-primary">
+            Send Feedback
+          </button>
+          <a href="/" class="btn">Cancel &amp; Return Home</a>
+        </div>
+      </form>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>
+          <strong>ClearForm</strong> — Independently solo-developed by <strong>David Evans</strong> ·
+          MIT Open Source.
+        </span>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="/" style="color: var(--accent); font-weight: 700;">Home</a>
+          <a
+            href="https://github.com/kingtuts1066/clearform"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: var(--accent); font-weight: 700;"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

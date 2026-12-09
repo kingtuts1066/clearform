@@ -16,6 +16,10 @@ describe('ClearForm Home Page, legal disclaimer, and accessible workspace workfl
     expect(screen.getByText(/Who ClearForm is designed to help/i)).toBeInTheDocument();
     expect(screen.getByText(/Frequently asked questions about ClearForm/i)).toBeInTheDocument();
     expect(screen.getByText(/David Evans/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Give Feedback/i })).toHaveAttribute(
+      'href',
+      '/feedback.html'
+    );
     expect(screen.getByRole('link', { name: /View on GitHub/i })).toHaveAttribute(
       'href',
       'https://github.com/kingtuts1066/clearform'

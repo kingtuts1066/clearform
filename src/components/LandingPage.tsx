@@ -550,6 +550,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <a href="/feedback.html" className="btn btn-compact btn-primary">
+              Give Feedback
+            </a>
             <a
               href={GITHUB_REPO_URL}
               target="_blank"

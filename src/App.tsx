@@ -801,21 +801,30 @@ export const App: React.FC = () => {
             </div>
           )}
 
-          {/* Footer with legal reminder & auto-save indicator */}
+          {/* Footer with legal reminder, feedback link & auto-save indicator */}
           <footer className="footer-bar">
             <span>
               Original PDF is never altered.{' '}
               {lastSavedAt ? `Local draft saved at ${new Date(lastSavedAt).toLocaleTimeString()}.` : 'Local-first privacy — zero telemetry.'}
             </span>
-            <button
-              type="button"
-              className="btn btn-compact"
-              onClick={() => setDisclaimerOpen(true)}
-              style={{ minHeight: 28, fontSize: '0.78rem' }}
-            >
-              <ShieldAlert size={14} aria-hidden="true" />
-              Legal Disclaimer (Not Legal Advice)
-            </button>
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+              <a
+                href="/feedback.html"
+                className="btn btn-compact"
+                style={{ minHeight: 28, fontSize: '0.78rem' }}
+              >
+                Send Feedback
+              </a>
+              <button
+                type="button"
+                className="btn btn-compact"
+                onClick={() => setDisclaimerOpen(true)}
+                style={{ minHeight: 28, fontSize: '0.78rem' }}
+              >
+                <ShieldAlert size={14} aria-hidden="true" />
+                Legal Disclaimer (Not Legal Advice)
+              </button>
+            </div>
           </footer>
         </>
       )}
