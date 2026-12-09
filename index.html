@@ -3,16 +3,194 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Primary SEO Meta Tags -->
+    <title>ClearForm — Free Accessible PDF &amp; Paper Form Filler (100% Local)</title>
     <meta
       name="description"
-      content="ClearForm — Free, open-source, privacy-first accessible PDF reader, paper form scanner, and guided form filler for housing, benefits, healthcare, legal, and everyday paperwork."
+      content="Fill out non-interactive PDFs and photographed paper forms calmly and privately. Free, open-source accessible tool for housing, PIP &amp; benefit, medical, and legal forms with OCR, voice dictation, and optional local AI."
     />
+    <meta
+      name="keywords"
+      content="accessible PDF form filler, fill out scanned PDF free, photo to fillable PDF, paper form scanner, PIP form helper, housing form filler, Power of Attorney PDF overwriter, assistive technology paperwork, WCAG accessible PDF reader, local offline PDF editor, open source form filler"
+    />
+    <meta name="author" content="David Evans" />
+    <meta name="application-name" content="ClearForm" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#0f294a" />
+    <link rel="canonical" href="https://clearform.kingtuts1066.workers.dev/" />
+
+    <!-- Icons & Web App Manifest -->
     <link rel="icon" type="image/png" href="/clearform-logo.png" />
-    <title>ClearForm — Accessible PDF &amp; Paper Form Assistant</title>
+    <link rel="apple-touch-icon" href="/clearform-logo.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" as="image" href="/clearform-logo.png" fetchpriority="high" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ClearForm" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content="https://clearform.kingtuts1066.workers.dev/" />
+    <meta property="og:title" content="ClearForm — Free Accessible PDF &amp; Paper Form Filler" />
+    <meta
+      property="og:description"
+      content="Turn stubborn PDFs and photographed paper forms into guided, readable, voice-friendly documents — 100% local and free for Windows, macOS, and Web."
+    />
+    <meta property="og:image" content="https://clearform.kingtuts1066.workers.dev/clearform-logo.png" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="682" />
+    <meta property="og:image:alt" content="ClearForm logo — accessible document form assistant" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ClearForm — Free Accessible PDF &amp; Paper Form Filler" />
+    <meta
+      name="twitter:description"
+      content="Fill out non-interactive PDFs and photographed paper forms privately on your device with OCR, connected official guides, voice dictation, and WCAG 2.2 AA accessibility."
+    />
+    <meta name="twitter:image" content="https://clearform.kingtuts1066.workers.dev/clearform-logo.png" />
+    <meta name="twitter:image:alt" content="ClearForm logo — accessible document form assistant" />
+
+    <!-- Structured Data (JSON-LD: WebSite, SoftwareApplication & FAQPage) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://clearform.kingtuts1066.workers.dev/#website",
+            "url": "https://clearform.kingtuts1066.workers.dev/",
+            "name": "ClearForm",
+            "description": "Free, open-source, privacy-first accessible PDF reader, paper form scanner, and guided form filler.",
+            "inLanguage": "en-GB"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://clearform.kingtuts1066.workers.dev/#app",
+            "name": "ClearForm",
+            "alternateName": "ClearForm Accessible PDF Reader & Overwriter",
+            "url": "https://clearform.kingtuts1066.workers.dev/",
+            "image": "https://clearform.kingtuts1066.workers.dev/clearform-logo.png",
+            "applicationCategory": "UtilitiesApplication",
+            "applicationSubCategory": "Accessible PDF Form Filler & Document Scanner",
+            "operatingSystem": "Windows, macOS, Web Browser",
+            "softwareVersion": "0.1.0",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "codeRepository": "https://github.com/kingtuts1066/clearform",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "GBP"
+            },
+            "author": {
+              "@type": "Person",
+              "name": "David Evans",
+              "url": "https://github.com/kingtuts1066"
+            },
+            "accessibilityFeature": [
+              "highContrastDisplay",
+              "largePrint",
+              "textToSpeech",
+              "speechToText",
+              "alternativeText",
+              "fullKeyboardControl",
+              "structuralNavigation"
+            ],
+            "featureList": [
+              "Non-destructive PDF overlay editing preserving original layout",
+              "Camera and photo paper form scanner with 4-corner perspective straightening and shadow removal",
+              "Automatic AcroForm, vector, and scanned bitmap field detection (blank lines, comb boxes, checkboxes, signature areas)",
+              "Local Tesseract OCR for scanned PDFs and photographed paper forms",
+              "Connected accompanying guidance hub supporting PDF, Word DOCX, HTML, Markdown, and Text booklets offline",
+              "One-question-at-a-time Guided Completion Mode with live PDF preview",
+              "Local Whisper voice dictation, hands-free commands, OS text-to-speech, and side-by-side multilingual verification",
+              "Optional local OpenAI-compatible AI support (Ollama, LM Studio, llama.cpp, WiCi Infer)",
+              "AES-256-GCM passphrase-encrypted local project saving and automatic draft recovery"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://clearform.kingtuts1066.workers.dev/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I fill in a non-interactive or scanned PDF form for free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Open your PDF in ClearForm and click Detect Fields. ClearForm automatically finds blank lines, rectangular boxes, character comb grids, and checkboxes using vector and scanned-image analysis plus local OCR, then lets you type or dictate neatly on top without altering the original file."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I take a photo of a physical paper form and fill it in digitally?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Click Scan a Paper Form (Photo / Camera) to take photos with your webcam or upload smartphone photos of multi-page housing, benefit, medical, or legal forms. ClearForm straightens tilted pages, removes shadows locally, builds a printable A4 or US Letter PDF, runs local OCR, and detects fillable fields automatically."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does ClearForm upload my personal, medical, or legal information to the cloud?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. ClearForm processes PDFs, camera photos, OCR, connected guidance booklets, and exports 100% locally on your own device with zero accounts and zero telemetry. Even optional AI features connect only to local loopback servers like Ollama or LM Studio unless you explicitly opt in to an external endpoint."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do connected 'How to fill in this form' guidance documents work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Many government and council forms come with a separate instruction booklet. Import that guide in PDF, Word (.docx), HTML, Markdown, or Text format into ClearForm's Guidance Hub, and ClearForm automatically matches section and question numbers to show the exact official rules beside every field — completely offline."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does ClearForm work without AI, and which local AI apps are supported?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Every core feature — PDF viewing, photo scanning, OCR, field detection, connected guidance matching, Guided Mode, voice tools, validation, and PDF export — works 100% offline with AI turned off. When you want plain-language explanations or translations, ClearForm connects to Ollama, LM Studio, llama.cpp, WiCi Infer, or any OpenAI-compatible local server."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Will ClearForm sign legal documents like a Power of Attorney automatically?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Official documents such as Lasting Powers of Attorney and statutory declarations usually require handwritten wet-ink signatures and independent adult witnesses. ClearForm flags signature and witness boxes as reminders and never generates or inserts fake signatures."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main-workspace">Skip to main content</a>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width: 820px; margin: 2rem auto; padding: 1.5rem; font-family: system-ui, sans-serif; line-height: 1.6;">
+        <h1>ClearForm — Free Accessible PDF &amp; Paper Form Filler</h1>
+        <p>
+          ClearForm is a free, open-source (MIT), privacy-first accessible PDF reader, paper form
+          photo scanner, and guided form overwriter independently solo-developed by David Evans for
+          Windows, macOS, and modern web browsers.
+        </p>
+        <p>
+          Designed for people with physical disabilities, arthritis, hand tremors, low vision,
+          dyslexia, literacy barriers, or language barriers — helping you independently complete
+          housing, council, PIP &amp; benefit, healthcare, education, legal (including Power of
+          Attorney), and everyday forms without uploading sensitive documents to the cloud.
+        </p>
+        <p>
+          Please enable JavaScript to use the interactive ClearForm browser application, or download
+          the standalone Windows &amp; macOS source at
+          <a href="https://github.com/kingtuts1066/clearform">github.com/kingtuts1066/clearform</a>.
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

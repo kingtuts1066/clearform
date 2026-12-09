@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import App from '../src/App';
@@ -7,11 +9,12 @@ describe('ClearForm Home Page, legal disclaimer, and accessible workspace workfl
     localStorage.clear();
     render(<App />);
 
-    // Landing page displays the ClearForm logo, creator credit, GitHub link, and generalized everyday use cases
+    // Landing page displays the ClearForm logo, creator credit, GitHub link, FAQ, and generalized everyday use cases
     expect(screen.getByAltText(/ClearForm — Accessible PDF/i)).toBeInTheDocument();
     expect(screen.getByText(/Housing & Local Council/i)).toBeInTheDocument();
     expect(screen.getByText(/Benefits & Financial Support/i)).toBeInTheDocument();
     expect(screen.getByText(/Who ClearForm is designed to help/i)).toBeInTheDocument();
+    expect(screen.getByText(/Frequently asked questions about ClearForm/i)).toBeInTheDocument();
     expect(screen.getByText(/David Evans/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /View on GitHub/i })).toHaveAttribute(
       'href',
@@ -42,5 +45,27 @@ describe('ClearForm Home Page, legal disclaimer, and accessible workspace workfl
     // Open Scan Photo / Camera modal cleanly
     fireEvent.click(screen.getByRole('button', { name: /Scan Paper Form/i }));
     expect(screen.getByText(/Scan Physical Paper Form/i)).toBeInTheDocument();
+  });
+
+  it('ships valid SEO structured data (JSON-LD), robots.txt, sitemap.xml, and webmanifest', () => {
+    const html = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+    const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    expect(match).not.toBeNull();
+    const jsonLd = JSON.parse(match![1]) as { '@graph': Array<{ '@type': string }> };
+    const types = jsonLd['@graph'].map((n) => n['@type']);
+    expect(types).toEqual(['WebSite', 'SoftwareApplication', 'FAQPage']);
+
+    expect(html).toContain('rel="canonical"');
+    expect(html).toContain('property="og:image"');
+    expect(html).toContain('name="twitter:card"');
+
+    const robots = fs.readFileSync(path.join(process.cwd(), 'public', 'robots.txt'), 'utf8');
+    expect(robots).toContain('Sitemap:');
+    const sitemap = fs.readFileSync(path.join(process.cwd(), 'public', 'sitemap.xml'), 'utf8');
+    expect(sitemap).toContain('<urlset');
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'public', 'site.webmanifest'), 'utf8')
+    ) as { name: string };
+    expect(manifest.name).toContain('ClearForm');
   });
 });

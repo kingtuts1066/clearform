@@ -1,0 +1,24 @@
+{
+  "name": "ClearForm — Accessible PDF & Paper Form Assistant",
+  "short_name": "ClearForm",
+  "description": "Free, open-source, privacy-first accessible PDF reader, paper form scanner, and guided form filler for housing, benefits, medical, legal, and everyday forms.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#0f294a",
+  "categories": ["utilities", "productivity", "accessibility"],
+  "icons": [
+    {
+      "src": "/clearform-logo.png",
+      "sizes": "1024x682",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

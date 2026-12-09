@@ -32,6 +32,33 @@ import {
 } from 'lucide-react';
 
 const GITHUB_REPO_URL = 'https://github.com/kingtuts1066/clearform';
+
+const FAQ_ITEMS = [
+  {
+    q: 'How do I fill in a non-interactive or scanned PDF form for free?',
+    a: 'Open your PDF in ClearForm and click Detect Fields. ClearForm automatically finds blank lines, rectangular boxes, character comb grids, and checkboxes using vector and scanned-image analysis plus local OCR, then lets you type or dictate neatly on top without altering the original file.',
+  },
+  {
+    q: 'Can I take a photo of a physical paper form and fill it in digitally?',
+    a: 'Yes. Click Scan a Paper Form (Photo / Camera) to take photos with your webcam or upload smartphone photos of multi-page housing, benefit, medical, or legal forms. ClearForm straightens tilted pages, removes shadows locally, builds a printable A4 or US Letter PDF, runs local OCR, and detects fillable fields automatically.',
+  },
+  {
+    q: 'Does ClearForm upload my personal, medical, or legal information to the cloud?',
+    a: 'No. ClearForm processes PDFs, camera photos, OCR, connected guidance booklets, and exports 100% locally on your own device with zero accounts and zero telemetry. Even optional AI features connect only to local loopback servers like Ollama or LM Studio unless you explicitly opt in to an external endpoint.',
+  },
+  {
+    q: 'How do connected “How to fill in this form” guidance documents work?',
+    a: 'Many government and council forms come with a separate instruction booklet. Import that guide in PDF, Word (.docx), HTML, Markdown, or Text format into ClearForm’s Guidance Hub, and ClearForm automatically matches section and question numbers to show the exact official rules beside every field — completely offline.',
+  },
+  {
+    q: 'Does ClearForm work without AI, and which local AI apps are supported?',
+    a: 'Every core feature — PDF viewing, photo scanning, OCR, field detection, connected guidance matching, Guided Mode, voice tools, validation, and PDF export — works 100% offline with AI turned off. When you want plain-language explanations or translations, ClearForm connects to Ollama, LM Studio, llama.cpp, WiCi Infer, or any OpenAI-compatible local server.',
+  },
+  {
+    q: 'Will ClearForm sign legal documents like a Power of Attorney automatically?',
+    a: 'No. Official documents such as Lasting Powers of Attorney and statutory declarations usually require handwritten wet-ink signatures and independent adult witnesses. ClearForm flags signature and witness boxes as reminders and never generates or inserts fake signatures.',
+  },
+];
 import { useSettingsStore } from '../state/settingsStore';
 import type { ThemeId } from '../types';
 
@@ -204,12 +231,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <header className="landing-header">
         <div className="landing-header-inner">
           <div className="landing-brand-lockup">
-            <img
-              src="/clearform-logo.png"
-              alt="ClearForm logo"
-              className="landing-nav-logo"
-            />
+            <a href="#hero-heading" aria-label="ClearForm Home">
+              <img
+                src="/clearform-logo.png"
+                alt="ClearForm logo"
+                width={1024}
+                height={682}
+                className="landing-nav-logo"
+              />
+            </a>
           </div>
+
+          <nav className="landing-section-links" aria-label="Page sections">
+            <a href="#forms" className="landing-anchor-link">Forms</a>
+            <a href="#who-it-helps" className="landing-anchor-link">Who It Helps</a>
+            <a href="#how-it-works" className="landing-anchor-link">How It Works</a>
+            <a href="#features" className="landing-anchor-link">Features</a>
+            <a href="#faq" className="landing-anchor-link">FAQ</a>
+          </nav>
 
           <nav className="landing-nav-actions" aria-label="Quick accessibility and launch controls">
             <button
@@ -292,12 +331,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <img
                 src="/clearform-logo.png"
                 alt="ClearForm — Accessible PDF & Paper Form Assistant"
+                width={1024}
+                height={682}
+                fetchPriority="high"
+                decoding="async"
                 className="landing-hero-logo"
               />
             </div>
 
             <h1 id="hero-heading" className="landing-hero-title">
-              Important paperwork made clear, calm, and independent — for everyone.
+              Fill out any PDF or paper form — calmly, clearly, and privately.
             </h1>
 
             <p className="landing-hero-subtitle">
@@ -340,7 +383,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </section>
 
         {/* Everyday & Important Forms Section */}
-        <section className="landing-section" aria-labelledby="forms-heading">
+        <section id="forms" className="landing-section" aria-labelledby="forms-heading">
           <div className="landing-container">
             <div className="landing-section-head">
               <span className="badge">Built for Real-Life Paperwork</span>
@@ -367,7 +410,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </section>
 
         {/* Who Benefits Section */}
-        <section className="landing-section landing-section-alt" aria-labelledby="who-heading">
+        <section id="who-it-helps" className="landing-section landing-section-alt" aria-labelledby="who-heading">
           <div className="landing-container">
             <div className="landing-section-head">
               <span className="badge badge-success">Accessibility at the Heart</span>
@@ -393,7 +436,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </section>
 
         {/* How It Works */}
-        <section className="landing-section" aria-labelledby="steps-heading">
+        <section id="how-it-works" className="landing-section" aria-labelledby="steps-heading">
           <div className="landing-container">
             <div className="landing-section-head">
               <span className="badge">Simple 4-Step Flow</span>
@@ -417,7 +460,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </section>
 
         {/* Key Features Grid */}
-        <section className="landing-section landing-section-alt" aria-labelledby="features-heading">
+        <section id="features" className="landing-section landing-section-alt" aria-labelledby="features-heading">
           <div className="landing-container">
             <div className="landing-section-head">
               <span className="badge">Everything Included — Free &amp; Open Source</span>
@@ -438,8 +481,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
+        {/* Frequently Asked Questions (Matches FAQPage JSON-LD 1:1) */}
+        <section id="faq" className="landing-section" aria-labelledby="faq-heading">
+          <div className="landing-container">
+            <div className="landing-section-head">
+              <span className="badge">Common Questions</span>
+              <h2 id="faq-heading" className="landing-section-title">
+                Frequently asked questions about ClearForm
+              </h2>
+              <p className="landing-section-lead">
+                Straightforward answers about privacy, scanning paper forms, offline access, and
+                legal signing rules.
+              </p>
+            </div>
+
+            <div className="landing-faq-list">
+              {FAQ_ITEMS.map((item) => (
+                <details key={item.q} className="landing-faq-item">
+                  <summary className="landing-faq-question">{item.q}</summary>
+                  <p className="landing-faq-answer">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Bottom Ready-to-Start Banner */}
-        <section className="landing-section" aria-labelledby="cta-heading">
+        <section className="landing-section landing-section-alt" aria-labelledby="cta-heading">
           <div className="landing-container">
             <div className="landing-cta-banner">
               <h2 id="cta-heading" style={{ margin: 0, fontSize: '1.6rem' }}>
