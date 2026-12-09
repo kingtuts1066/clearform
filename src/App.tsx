@@ -43,6 +43,7 @@ import { ValidationModal } from './components/ValidationModal';
 import { SettingsModal } from './components/SettingsModal';
 import { DisclaimerModal } from './components/DisclaimerModal';
 import { PhotoCaptureModal } from './components/PhotoCaptureModal';
+import { LandingPage } from './components/LandingPage';
 import type { AiExplanationResult, ProjectFile } from './types';
 
 export const App: React.FC = () => {
@@ -51,6 +52,7 @@ export const App: React.FC = () => {
   const pdfHandleRef = useRef<LoadedPdfHandle | null>(null);
   const dictationRef = useRef<ActiveDictationSession | null>(null);
 
+  const [viewMode, setViewMode] = useState<'home' | 'workspace'>('home');
   const [pdfReadyVersion, setPdfReadyVersion] = useState(0);
   const [rightTab, setRightTab] = useState<'field' | 'guidance' | 'assistant'>('field');
   const [guidedMode, setGuidedMode] = useState(false);
@@ -151,6 +153,7 @@ export const App: React.FC = () => {
         pdfHandleRef.current = handle;
 
         loadDocument({ name, bytes, sha256, geometries: handle.geometries });
+        setViewMode('workspace');
         setPdfReadyVersion((v) => v + 1);
         setExplanation(null);
 
@@ -513,285 +516,314 @@ export const App: React.FC = () => {
         : '100% Local (External Blocked)';
 
   return (
-    <div className="app-shell" data-pdf-rev={pdfReadyVersion}>
+    <div className={viewMode === 'home' ? 'landing-root' : 'app-shell'} data-pdf-rev={pdfReadyVersion}>
       {/* Live region for NVDA, JAWS, Narrator, and VoiceOver */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {statusAnnouncement}
       </div>
 
-      {/* Top Application Header */}
-      <header className="top-bar">
-        <div className="top-bar-group">
-          <h1 className="brand-title">
-            <ShieldCheck size={22} aria-hidden="true" color="var(--accent)" />
-            ClearForm
-          </h1>
-          <span
-            className={`privacy-badge ${!aiIsLocal && ai.enabled && ai.allowExternalEndpoint ? 'external' : ''}`}
-            title="Where your document data is processed"
-          >
-            {privacyLabel}
-          </span>
-          {documentName && (
-            <span className="badge" title={documentName}>
-              {documentName}
-            </span>
-          )}
-        </div>
+      {/* Shared hidden PDF input so Home page and Workspace both open PDFs seamlessly */}
+      <input
+        ref={pdfInputRef}
+        type="file"
+        accept=".pdf,application/pdf"
+        hidden
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          setViewMode('workspace');
+          await openPdfFromBytes(f.name, new Uint8Array(await f.arrayBuffer()));
+          e.target.value = '';
+        }}
+      />
 
-        <div className="top-bar-group">
-          <button type="button" className="btn btn-primary" onClick={handleOpenPdfTrigger}>
-            <FileUp size={17} aria-hidden="true" />
-            Open PDF
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => setPhotoModalOpen(true)}
-            title="Take a photo of a physical paper form or import photos to detect and fill it in"
-          >
-            <Camera size={17} aria-hidden="true" />
-            Scan Photo
-          </button>
-          <button
-            type="button"
-            className={`btn ${rightTab === 'guidance' ? 'btn-active' : ''}`}
-            onClick={() => {
-              setGuidedMode(false);
-              setRightTab('guidance');
-            }}
-            title="Import & browse connected 'How to fill in this form' guidance documents"
-          >
-            <BookOpen size={17} aria-hidden="true" />
-            Guidance ({guidanceDocs.length})
-          </button>
-          <input
-            ref={pdfInputRef}
-            type="file"
-            accept=".pdf,application/pdf"
-            hidden
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              await openPdfFromBytes(f.name, new Uint8Array(await f.arrayBuffer()));
-              e.target.value = '';
-            }}
-          />
-
-          <button
-            type="button"
-            className="btn"
-            disabled={!originalPdfBytes}
-            onClick={handleDetectFields}
-            title="Automatically detect boxes, blank lines, checkboxes, comb grids, and AcroForm fields"
-          >
-            <ScanSearch size={17} aria-hidden="true" />
-            Detect Fields
-          </button>
-
-          <button
-            type="button"
-            className={`btn ${currentPageNeedsOcr ? 'btn-active' : ''}`}
-            disabled={!originalPdfBytes}
-            onClick={handleRunOcrCurrentPage}
-            title="Run local Tesseract OCR on scanned pages"
-          >
-            <Eye size={17} aria-hidden="true" />
-            {currentPageNeedsOcr ? 'Run OCR (Scanned Page)' : 'OCR Page'}
-          </button>
-
-          <button
-            type="button"
-            className={`btn ${guidedMode ? 'btn-active' : ''}`}
-            disabled={!originalPdfBytes}
-            onClick={() => setGuidedMode((g) => !g)}
-            title="Switch between Full Editor and simplified one-question-at-a-time Guided Mode"
-          >
-            <Compass size={17} aria-hidden="true" />
-            {guidedMode ? 'Full Editor' : 'Guided Mode'}
-          </button>
-
-          <button
-            type="button"
-            className="btn"
-            disabled={!originalPdfBytes}
-            onClick={() => projectInputRef.current?.click()}
-            title="Reopen a saved ClearForm project (.json or encrypted .enc)"
-          >
-            <FolderOpen size={17} aria-hidden="true" />
-            Load Project
-          </button>
-          <input
-            ref={projectInputRef}
-            type="file"
-            accept=".json,.enc"
-            hidden
-            onChange={handleOpenProjectFile}
-          />
-
-          <button
-            type="button"
-            className="btn"
-            disabled={!originalPdfBytes}
-            onClick={() => handleSaveProject(false)}
-            title="Save editable ClearForm project"
-          >
-            <Save size={17} aria-hidden="true" />
-            Save
-          </button>
-
-          <button
-            type="button"
-            className="btn"
-            disabled={!originalPdfBytes}
-            onClick={() => handleSaveProject(true)}
-            title="Save passphrase-encrypted ClearForm project (AES-256-GCM)"
-          >
-            <Lock size={17} aria-hidden="true" />
-            Encrypt Save
-          </button>
-
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={!originalPdfBytes}
-            onClick={() => setValidationOpen(true)}
-          >
-            <Download size={17} aria-hidden="true" />
-            Review &amp; Export PDF
-          </button>
-
-          <button
-            type="button"
-            className="btn"
-            onClick={() => setSettingsOpen(true)}
-            aria-label="Open Settings"
-          >
-            <Settings size={17} aria-hidden="true" />
-            Settings
-          </button>
-        </div>
-      </header>
-
-      {/* Progress / Busy Status Banner */}
-      {busyBanner && (
-        <div
-          role="status"
-          style={{
-            padding: '0.45rem 1rem',
-            background: 'var(--accent-soft)',
-            color: 'var(--accent)',
-            fontWeight: 700,
-            borderBottom: '2px solid var(--accent)',
-            fontSize: '0.9rem',
+      {viewMode === 'home' ? (
+        <LandingPage
+          hasOpenDocument={Boolean(originalPdfBytes)}
+          openDocumentName={documentName}
+          onEnterWorkspace={() => setViewMode('workspace')}
+          onOpenPdf={() => {
+            void handleOpenPdfTrigger();
           }}
-        >
-          {busyBanner}
-        </div>
-      )}
-
-      {/* Main Content: Guided Mode OR Standard 3-Panel Accessible Workspace */}
-      {guidedMode ? (
-        <GuidedModeView
-          pdfProxy={pdfHandleRef.current?.proxy ?? null}
-          isDictating={isDictating}
-          onToggleDictation={handleToggleDictation}
-          explanation={explanation}
-          onExplainCurrent={handleExplainCurrentField}
-          onExitGuidedMode={() => setGuidedMode(false)}
+          onScanPhoto={() => setPhotoModalOpen(true)}
+          onTryPracticeForm={() => {
+            setViewMode('workspace');
+            void handleLoadSamplePoa();
+          }}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenDisclaimer={() => setDisclaimerOpen(true)}
         />
       ) : (
-        <div className="workspace-grid">
-          <LeftSidebar pdfProxy={pdfHandleRef.current?.proxy ?? null} />
-
-          <PdfWorkspace
-            pdfProxy={pdfHandleRef.current?.proxy ?? null}
-            onOpenPdfTrigger={handleOpenPdfTrigger}
-            onScanPhotoTrigger={() => setPhotoModalOpen(true)}
-            onLoadSamplePoa={handleLoadSamplePoa}
-          />
-
-          <aside className="panel panel-right" aria-label="Field editor, connected guidance, and AI assistant">
-            <div className="panel-tabs" role="tablist" aria-label="Right inspector tabs">
+        <>
+          {/* Top Application Header */}
+          <header className="top-bar">
+            <div className="top-bar-group">
               <button
                 type="button"
-                role="tab"
-                className="panel-tab"
-                aria-selected={rightTab === 'field'}
-                onClick={() => setRightTab('field')}
+                className="brand-logo-btn"
+                onClick={() => setViewMode('home')}
+                aria-label="ClearForm — Return to Home page"
+                title="Return to ClearForm Home page"
               >
-                Field
+                <img src="/clearform-logo.png" alt="ClearForm" className="brand-logo-img" />
               </button>
-              <button
-                type="button"
-                role="tab"
-                className="panel-tab"
-                aria-selected={rightTab === 'guidance'}
-                onClick={() => setRightTab('guidance')}
+              <span
+                className={`privacy-badge ${!aiIsLocal && ai.enabled && ai.allowExternalEndpoint ? 'external' : ''}`}
+                title="Where your document data is processed"
               >
-                <BookOpen size={14} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: 4 }} />
-                Guidance ({guidanceDocs.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                className="panel-tab"
-                aria-selected={rightTab === 'assistant'}
-                onClick={() => setRightTab('assistant')}
-              >
-                <Sparkles size={14} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: 4 }} />
-                AI &amp; Voice
-              </button>
-            </div>
-
-            <div className="panel-scroll">
-              {rightTab === 'field' ? (
-                <FieldInspector
-                  onSpeakField={(txt) =>
-                    speakTextAloud(txt, { rate: speech.ttsRate, voiceName: speech.ttsVoiceName })
-                  }
-                  onDictateToField={handleToggleDictation}
-                  onAskAiForField={handleExplainCurrentField}
-                  isDictating={isDictating}
-                />
-              ) : rightTab === 'guidance' ? (
-                <GuidanceHubPanel onAskAiSimplify={handleSimplifyGuidanceRule} />
-              ) : (
-                <AiAssistantPanel
-                  isDictating={isDictating}
-                  dictationStatus={dictationStatus}
-                  lastTranscript={lastTranscript}
-                  onToggleDictation={handleToggleDictation}
-                  explanation={explanation}
-                  onSetExplanation={setExplanation}
-                />
+                <ShieldCheck size={14} aria-hidden="true" />
+                {privacyLabel}
+              </span>
+              {documentName && (
+                <span className="badge" title={documentName}>
+                  {documentName}
+                </span>
               )}
             </div>
-          </aside>
-        </div>
-      )}
 
-      {/* Footer with legal reminder & auto-save indicator */}
-      <footer className="footer-bar">
-        <span>
-          Original PDF is never altered.{' '}
-          {lastSavedAt ? `Local draft saved at ${new Date(lastSavedAt).toLocaleTimeString()}.` : 'Local-first privacy — zero telemetry.'}
-        </span>
-        <button
-          type="button"
-          className="btn btn-compact"
-          onClick={() => setDisclaimerOpen(true)}
-          style={{ minHeight: 28, fontSize: '0.78rem' }}
-        >
-          <ShieldAlert size={14} aria-hidden="true" />
-          Legal Disclaimer (Not Legal Advice)
-        </button>
-      </footer>
+            <div className="top-bar-group">
+              <button type="button" className="btn btn-primary" onClick={handleOpenPdfTrigger}>
+                <FileUp size={17} aria-hidden="true" />
+                Open PDF
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setPhotoModalOpen(true)}
+                title="Take a photo of a physical paper form or import photos to detect and fill it in"
+              >
+                <Camera size={17} aria-hidden="true" />
+                Scan Photo
+              </button>
+              <button
+                type="button"
+                className={`btn ${rightTab === 'guidance' ? 'btn-active' : ''}`}
+                onClick={() => {
+                  setGuidedMode(false);
+                  setRightTab('guidance');
+                }}
+                title="Import & browse connected 'How to fill in this form' guidance documents"
+              >
+                <BookOpen size={17} aria-hidden="true" />
+                Guidance ({guidanceDocs.length})
+              </button>
+
+              <button
+                type="button"
+                className="btn"
+                disabled={!originalPdfBytes}
+                onClick={handleDetectFields}
+                title="Automatically detect boxes, blank lines, checkboxes, comb grids, and AcroForm fields"
+              >
+                <ScanSearch size={17} aria-hidden="true" />
+                Detect Fields
+              </button>
+
+              <button
+                type="button"
+                className={`btn ${currentPageNeedsOcr ? 'btn-active' : ''}`}
+                disabled={!originalPdfBytes}
+                onClick={handleRunOcrCurrentPage}
+                title="Run local Tesseract OCR on scanned pages"
+              >
+                <Eye size={17} aria-hidden="true" />
+                {currentPageNeedsOcr ? 'Run OCR (Scanned Page)' : 'OCR Page'}
+              </button>
+
+              <button
+                type="button"
+                className={`btn ${guidedMode ? 'btn-active' : ''}`}
+                disabled={!originalPdfBytes}
+                onClick={() => setGuidedMode((g) => !g)}
+                title="Switch between Full Editor and simplified one-question-at-a-time Guided Mode"
+              >
+                <Compass size={17} aria-hidden="true" />
+                {guidedMode ? 'Full Editor' : 'Guided Mode'}
+              </button>
+
+              <button
+                type="button"
+                className="btn"
+                disabled={!originalPdfBytes}
+                onClick={() => projectInputRef.current?.click()}
+                title="Reopen a saved ClearForm project (.json or encrypted .enc)"
+              >
+                <FolderOpen size={17} aria-hidden="true" />
+                Load Project
+              </button>
+              <input
+                ref={projectInputRef}
+                type="file"
+                accept=".json,.enc"
+                hidden
+                onChange={handleOpenProjectFile}
+              />
+
+              <button
+                type="button"
+                className="btn"
+                disabled={!originalPdfBytes}
+                onClick={() => handleSaveProject(false)}
+                title="Save editable ClearForm project"
+              >
+                <Save size={17} aria-hidden="true" />
+                Save
+              </button>
+
+              <button
+                type="button"
+                className="btn"
+                disabled={!originalPdfBytes}
+                onClick={() => handleSaveProject(true)}
+                title="Save passphrase-encrypted ClearForm project (AES-256-GCM)"
+              >
+                <Lock size={17} aria-hidden="true" />
+                Encrypt Save
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={!originalPdfBytes}
+                onClick={() => setValidationOpen(true)}
+              >
+                <Download size={17} aria-hidden="true" />
+                Review &amp; Export PDF
+              </button>
+
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setSettingsOpen(true)}
+                aria-label="Open Settings"
+              >
+                <Settings size={17} aria-hidden="true" />
+                Settings
+              </button>
+            </div>
+          </header>
+
+          {/* Progress / Busy Status Banner */}
+          {busyBanner && (
+            <div
+              role="status"
+              style={{
+                padding: '0.45rem 1rem',
+                background: 'var(--accent-soft)',
+                color: 'var(--accent)',
+                fontWeight: 700,
+                borderBottom: '2px solid var(--accent)',
+                fontSize: '0.9rem',
+              }}
+            >
+              {busyBanner}
+            </div>
+          )}
+
+          {/* Main Content: Guided Mode OR Standard 3-Panel Accessible Workspace */}
+          {guidedMode ? (
+            <GuidedModeView
+              pdfProxy={pdfHandleRef.current?.proxy ?? null}
+              isDictating={isDictating}
+              onToggleDictation={handleToggleDictation}
+              explanation={explanation}
+              onExplainCurrent={handleExplainCurrentField}
+              onExitGuidedMode={() => setGuidedMode(false)}
+            />
+          ) : (
+            <div className="workspace-grid">
+              <LeftSidebar pdfProxy={pdfHandleRef.current?.proxy ?? null} />
+
+              <PdfWorkspace
+                pdfProxy={pdfHandleRef.current?.proxy ?? null}
+                onOpenPdfTrigger={handleOpenPdfTrigger}
+                onScanPhotoTrigger={() => setPhotoModalOpen(true)}
+                onLoadSamplePoa={handleLoadSamplePoa}
+              />
+
+              <aside className="panel panel-right" aria-label="Field editor, connected guidance, and AI assistant">
+                <div className="panel-tabs" role="tablist" aria-label="Right inspector tabs">
+                  <button
+                    type="button"
+                    role="tab"
+                    className="panel-tab"
+                    aria-selected={rightTab === 'field'}
+                    onClick={() => setRightTab('field')}
+                  >
+                    Field
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    className="panel-tab"
+                    aria-selected={rightTab === 'guidance'}
+                    onClick={() => setRightTab('guidance')}
+                  >
+                    <BookOpen size={14} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                    Guidance ({guidanceDocs.length})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    className="panel-tab"
+                    aria-selected={rightTab === 'assistant'}
+                    onClick={() => setRightTab('assistant')}
+                  >
+                    <Sparkles size={14} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                    AI &amp; Voice
+                  </button>
+                </div>
+
+                <div className="panel-scroll">
+                  {rightTab === 'field' ? (
+                    <FieldInspector
+                      onSpeakField={(txt) =>
+                        speakTextAloud(txt, { rate: speech.ttsRate, voiceName: speech.ttsVoiceName })
+                      }
+                      onDictateToField={handleToggleDictation}
+                      onAskAiForField={handleExplainCurrentField}
+                      isDictating={isDictating}
+                    />
+                  ) : rightTab === 'guidance' ? (
+                    <GuidanceHubPanel onAskAiSimplify={handleSimplifyGuidanceRule} />
+                  ) : (
+                    <AiAssistantPanel
+                      isDictating={isDictating}
+                      dictationStatus={dictationStatus}
+                      lastTranscript={lastTranscript}
+                      onToggleDictation={handleToggleDictation}
+                      explanation={explanation}
+                      onSetExplanation={setExplanation}
+                    />
+                  )}
+                </div>
+              </aside>
+            </div>
+          )}
+
+          {/* Footer with legal reminder & auto-save indicator */}
+          <footer className="footer-bar">
+            <span>
+              Original PDF is never altered.{' '}
+              {lastSavedAt ? `Local draft saved at ${new Date(lastSavedAt).toLocaleTimeString()}.` : 'Local-first privacy — zero telemetry.'}
+            </span>
+            <button
+              type="button"
+              className="btn btn-compact"
+              onClick={() => setDisclaimerOpen(true)}
+              style={{ minHeight: 28, fontSize: '0.78rem' }}
+            >
+              <ShieldAlert size={14} aria-hidden="true" />
+              Legal Disclaimer (Not Legal Advice)
+            </button>
+          </footer>
+        </>
+      )}
 
       {/* Modals */}
       <DisclaimerModal
-        open={!accessibility.disclaimerAccepted || disclaimerOpen}
-        mustAcknowledge={!accessibility.disclaimerAccepted}
+        open={(viewMode === 'workspace' && !accessibility.disclaimerAccepted) || disclaimerOpen}
+        mustAcknowledge={viewMode === 'workspace' && !accessibility.disclaimerAccepted}
         onAccept={() => {
           acceptDisclaimer();
           setDisclaimerOpen(false);
@@ -814,7 +846,10 @@ export const App: React.FC = () => {
       <PhotoCaptureModal
         open={photoModalOpen}
         onClose={() => setPhotoModalOpen(false)}
-        onCompletePdf={handleScannedPhotoPdfReady}
+        onCompletePdf={(params) => {
+          setViewMode('workspace');
+          void handleScannedPhotoPdfReady(params);
+        }}
       />
     </div>
   );
