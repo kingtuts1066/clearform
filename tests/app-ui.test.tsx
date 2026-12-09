@@ -55,14 +55,14 @@ describe('ClearForm Home Page, legal disclaimer, and accessible workspace workfl
     const types = jsonLd['@graph'].map((n) => n['@type']);
     expect(types).toEqual(['WebSite', 'SoftwareApplication', 'FAQPage']);
 
-    expect(html).toContain('rel="canonical"');
-    expect(html).toContain('property="og:image"');
+    expect(html).toContain('rel="canonical" href="https://clear-form.uk/"');
+    expect(html).toContain('property="og:image" content="https://clear-form.uk/clearform-logo.png"');
     expect(html).toContain('name="twitter:card"');
 
     const robots = fs.readFileSync(path.join(process.cwd(), 'public', 'robots.txt'), 'utf8');
-    expect(robots).toContain('Sitemap:');
+    expect(robots).toContain('Sitemap: https://clear-form.uk/sitemap.xml');
     const sitemap = fs.readFileSync(path.join(process.cwd(), 'public', 'sitemap.xml'), 'utf8');
-    expect(sitemap).toContain('<urlset');
+    expect(sitemap).toContain('<loc>https://clear-form.uk/</loc>');
     const manifest = JSON.parse(
       fs.readFileSync(path.join(process.cwd(), 'public', 'site.webmanifest'), 'utf8')
     ) as { name: string };

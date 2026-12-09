@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://clearform.kingtuts1066.workers.dev/sitemap.xml
+Sitemap: https://clear-form.uk/sitemap.xml
