@@ -23,7 +23,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread", "process", "fs
 reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls"] }
 aes-gcm = "0.10"
 argon2 = "0.5"
-rand = "0.8"
+rand = "0.10"
 base64 = "0.22"
 zeroize = { version = "1", features = ["derive"] }
 thiserror = "2"
