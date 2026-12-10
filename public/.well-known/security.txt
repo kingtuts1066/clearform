@@ -1,0 +1,6 @@
+Contact: https://github.com/kingtuts1066/clearform/security/advisories/new
+Contact: https://clear-form.uk/feedback
+Expires: 2027-12-09T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://clear-form.uk/.well-known/security.txt
+Policy: https://github.com/kingtuts1066/clearform/blob/main/SECURITY.md

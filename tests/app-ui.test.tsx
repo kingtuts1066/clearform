@@ -20,6 +20,10 @@ describe('ClearForm Home Page, legal disclaimer, and accessible workspace workfl
       'href',
       '/feedback.html'
     );
+    expect(screen.getByRole('link', { name: /Privacy Policy/i })).toHaveAttribute(
+      'href',
+      '/privacy.html'
+    );
     expect(screen.getByRole('link', { name: /View on GitHub/i })).toHaveAttribute(
       'href',
       'https://github.com/kingtuts1066/clearform'
@@ -71,5 +75,16 @@ describe('ClearForm Home Page, legal disclaimer, and accessible workspace workfl
       fs.readFileSync(path.join(process.cwd(), 'public', 'site.webmanifest'), 'utf8')
     ) as { name: string };
     expect(manifest.name).toContain('ClearForm');
+
+    // Security policy & privacy transparency files exist
+    expect(fs.readFileSync(path.join(process.cwd(), 'SECURITY.md'), 'utf8')).toContain(
+      'security/advisories/new'
+    );
+    expect(
+      fs.readFileSync(path.join(process.cwd(), 'public', '.well-known', 'security.txt'), 'utf8')
+    ).toContain('Canonical: https://clear-form.uk/.well-known/security.txt');
+    expect(fs.readFileSync(path.join(process.cwd(), 'public', 'privacy.html'), 'utf8')).toContain(
+      'UK GDPR'
+    );
   });
 });

@@ -553,6 +553,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <a href="/feedback.html" className="btn btn-compact btn-primary">
               Give Feedback
             </a>
+            <a href="/privacy.html" className="btn btn-compact">
+              Privacy Policy
+            </a>
             <a
               href={GITHUB_REPO_URL}
               target="_blank"

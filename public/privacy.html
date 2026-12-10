@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy &amp; Data Transparency — ClearForm</title>
+    <meta
+      name="description"
+      content="Plain-English privacy policy for ClearForm: what stays 100% local on your device, public model/OCR downloads, optional feedback storage, and your UK GDPR rights."
+    />
+    <meta name="author" content="David Evans" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0f294a" />
+    <link rel="canonical" href="https://clear-form.uk/privacy" />
+    <link rel="icon" type="image/png" href="/clearform-logo.png" />
+
+    <style>
+      :root {
+        --bg-app: #f4f6f9;
+        --bg-panel: #ffffff;
+        --bg-subtle: #edf1f7;
+        --text-primary: #0f172a;
+        --text-secondary: #334155;
+        --text-muted: #475569;
+        --border-color: #cbd5e1;
+        --accent: #1d4ed8;
+        --accent-soft: #dbeafe;
+        --success: #047857;
+        --success-soft: #d1fae5;
+        --warning: #92400e;
+        --warning-soft: #fef3c7;
+        --focus-ring: #f59e0b;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg-app: #0b1120;
+          --bg-panel: #111827;
+          --bg-subtle: #1f2937;
+          --text-primary: #f8fafc;
+          --text-secondary: #e2e8f0;
+          --text-muted: #94a3b8;
+          --border-color: #334155;
+          --accent: #60a5fa;
+          --accent-soft: #1e3a5f;
+          --success: #34d399;
+          --success-soft: #064e3b;
+          --warning: #fbbf24;
+          --warning-soft: #422006;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg-app);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--focus-ring);
+        outline-offset: 2px;
+      }
+
+      header {
+        background: var(--bg-panel);
+        border-bottom: 2px solid var(--border-color);
+      }
+
+      .header-inner {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0.7rem 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .logo-link {
+        display: inline-flex;
+        align-items: center;
+        background: #ffffff;
+        padding: 0.25rem 0.65rem;
+        border-radius: 0.55rem;
+        text-decoration: none;
+      }
+
+      .logo-link img {
+        height: 38px;
+        width: auto;
+        display: block;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.45rem 0.9rem;
+        border-radius: 0.5rem;
+        border: 2px solid var(--border-color);
+        background: var(--bg-panel);
+        color: var(--text-primary);
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 0.92rem;
+      }
+
+      main {
+        flex: 1;
+        max-width: 860px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 3rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      .card {
+        background: var(--bg-panel);
+        border: 2px solid var(--border-color);
+        border-radius: 0.9rem;
+        padding: 1.5rem;
+      }
+
+      .card h1 {
+        margin: 0 0 0.5rem;
+        font-size: clamp(1.6rem, 3vw, 2.15rem);
+      }
+
+      .card h2 {
+        margin: 0 0 0.6rem;
+        font-size: 1.22rem;
+      }
+
+      .card p,
+      .card li {
+        color: var(--text-secondary);
+      }
+
+      .card ul {
+        padding-left: 1.25rem;
+        margin: 0.4rem 0 0;
+        display: grid;
+        gap: 0.45rem;
+      }
+
+      .callout-good {
+        background: var(--success-soft);
+        border: 2px solid var(--success);
+        border-radius: 0.75rem;
+        padding: 1rem 1.2rem;
+      }
+
+      .callout-good strong {
+        color: var(--success);
+      }
+
+      .callout-note {
+        background: var(--warning-soft);
+        border: 2px solid var(--warning);
+        border-radius: 0.75rem;
+        padding: 1rem 1.2rem;
+      }
+
+      .callout-note strong {
+        color: var(--warning);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 0.6rem;
+        font-size: 0.92rem;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 0.65rem 0.75rem;
+        border: 1.5px solid var(--border-color);
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+      }
+
+      footer {
+        background: var(--bg-panel);
+        border-top: 2px solid var(--border-color);
+        padding: 1.2rem;
+        font-size: 0.88rem;
+        color: var(--text-muted);
+      }
+
+      .footer-inner {
+        max-width: 900px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      a {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <a href="/" class="logo-link" aria-label="Return to ClearForm Home">
+          <img src="/clearform-logo.png" alt="ClearForm" width="1024" height="682" />
+        </a>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <a href="/feedback" class="btn">Feedback</a>
+          <a href="/" class="btn">Back to ClearForm</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h1>Privacy &amp; Data Transparency</h1>
+        <p style="margin-top: 0;">
+          <strong>Last updated:</strong> 10 December 2026 · <strong>Maintainer:</strong> David Evans
+          (independent open-source developer, United Kingdom)
+        </p>
+        <div class="callout-good">
+          <strong>The short version:</strong> ClearForm does <strong>not</strong> require an
+          account, does <strong>not</strong> use advertising or analytics trackers, and does
+          <strong>not</strong> upload your PDF forms, scanned photos, or typed answers to any server.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>1. What Stays 100% On Your Device</h2>
+        <p>
+          Whether you use ClearForm in your web browser at <code>clear-form.uk</code> or as the
+          standalone desktop app on Windows or macOS, all document work runs locally on your own
+          computer:
+        </p>
+        <ul>
+          <li>Opened PDF files and your original PDF bytes (never altered or uploaded).</li>
+          <li>Camera photos and uploaded images of paper forms (cleaned and straightened locally).</li>
+          <li>Automatic field detection, OCR text recognition, and exported printable PDFs.</li>
+          <li>Connected official guidance booklets (PDF, Word <code>.docx</code>, HTML, TXT, Markdown).</li>
+          <li>
+            Auto-saved recovery drafts and settings (stored only in your local browser IndexedDB /
+            <code>localStorage</code>, or in your local app data folder on Desktop).
+          </li>
+          <li>Passphrase-encrypted project files (AES-256-GCM encrypted locally before saving).</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>2. Network Connections Explained Transparently</h2>
+        <p>
+          Because we want you to be able to verify our privacy claims honestly, here is every
+          outbound network request ClearForm can make:
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>What connects to the internet?</th>
+              <th>Is any document data sent?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Loading clear-form.uk</strong></td>
+              <td>Cloudflare edge serves the static website files.</td>
+              <td><strong>No.</strong> Standard web server connection only.</td>
+            </tr>
+            <tr>
+              <td><strong>Built-In Browser AI</strong> (optional, on-device)</td>
+              <td>
+                Downloads public open-source AI model weights once from
+                <code>huggingface.co</code> and ONNX Runtime WASM from
+                <code>cdn.jsdelivr.net</code> into your browser cache.
+              </td>
+              <td>
+                <strong>No.</strong> Only public model files are downloaded; all prompts and form
+                excerpts stay strictly inside your browser memory.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Local OCR (Tesseract.js)</strong> (optional)</td>
+              <td>
+                Downloads public language training data (e.g., <code>eng.traineddata</code>) once
+                from <code>tessdata.projectnaptha.com</code> / <code>cdn.jsdelivr.net</code>.
+              </td>
+              <td><strong>No.</strong> Scanned page images are processed locally on your device.</td>
+            </tr>
+            <tr>
+              <td><strong>Local AI Servers</strong> (Ollama, LM Studio, llama.cpp, WiCi Infer)</td>
+              <td>Connects only to <code>localhost</code> / <code>127.0.0.1</code> on your own PC.</td>
+              <td><strong>No external upload.</strong> Stays on your own machine.</td>
+            </tr>
+            <tr>
+              <td><strong>Opt-In External AI or Browser Speech API</strong></td>
+              <td>
+                Only if you explicitly configure a non-local AI URL and tick the privacy consent
+                checkbox, or choose <em>OS / Browser Speech Recognition</em> in Settings.
+              </td>
+              <td>
+                <strong>Yes (opt-in only):</strong> sent to the provider you selected, under their
+                own privacy policy.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Optional Feedback Form (<code>/feedback</code>)</strong></td>
+              <td>
+                Uses <strong>Cloudflare Turnstile</strong> (<code>challenges.cloudflare.com</code>)
+                for non-puzzle spam protection and submits only what you type into the feedback form.
+              </td>
+              <td>
+                <strong>Only what you voluntarily submit on <code>/feedback</code>.</strong> Never
+                include completed forms, medical records, or sensitive personal information.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>3. How Optional Feedback Submissions Are Handled (UK GDPR)</h2>
+        <p>
+          Using the feedback form at <a href="/feedback">clear-form.uk/feedback</a> is completely
+          optional, and you can submit feedback anonymously without providing a name or email
+          address.
+        </p>
+        <ul>
+          <li>
+            <strong>What is collected:</strong> Your chosen feedback category, message, optional
+            name, optional email address, optional charity/organisation details, and whether you
+            ticked the optional testimonial publish consent checkbox.
+          </li>
+          <li>
+            <strong>Why it is processed (lawful basis):</strong> Legitimate interest in improving
+            and maintaining ClearForm and replying to enquiries you ask us to answer (and explicit
+            consent if you opt in to testimonial publication).
+          </li>
+          <li>
+            <strong>Where it is stored:</strong> Stored in a Cloudflare D1 database (Western Europe
+            region) and forwarded via Cloudflare Email Routing to the project maintainer (David
+            Evans) so messages can be read and answered.
+          </li>
+          <li>
+            <strong>Retention:</strong> Feedback records are reviewed periodically and deleted once
+            no longer needed to resolve issues or maintain the project (or immediately on request).
+          </li>
+          <li>
+            <strong>Your rights:</strong> Under UK GDPR, you have the right to request access to,
+            correction of, withdrawal of testimonial consent for, or deletion of any personal data
+            you submitted through the feedback form. Simply send a deletion request via
+            <a href="/feedback">clear-form.uk/feedback</a> (referencing the email or submission ID
+            you used).
+          </li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>4. Cookies, Telemetry &amp; Security Reporting</h2>
+        <ul>
+          <li>
+            <strong>No advertising or analytics cookies:</strong> ClearForm sets no tracking
+            cookies. Your theme, scaling, and AI preferences are stored locally in your browser's
+            <code>localStorage</code>. Cloudflare Turnstile on <code>/feedback</code> may perform
+            minimal anti-bot checks strictly to prevent automated spam.
+          </li>
+          <li>
+            <strong>Open-source verifiability:</strong> ClearForm's full source code is public at
+            <a href="https://github.com/kingtuts1066/clearform" target="_blank" rel="noopener noreferrer">
+              github.com/kingtuts1066/clearform
+            </a>
+            so anyone can inspect or independently audit these privacy claims.
+          </li>
+          <li>
+            <strong>Security issues:</strong> Please report suspected security or privacy bugs
+            privately via our
+            <a
+              href="https://github.com/kingtuts1066/clearform/security/advisories/new"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub Security Advisories page
+            </a>
+            (see also <a href="/.well-known/security.txt">/.well-known/security.txt</a>).
+          </li>
+        </ul>
+      </section>
+
+      <div class="callout-note">
+        <strong>Legal reminder:</strong> ClearForm assists with completing documents only and does
+        not provide legal, medical, or financial advice. Always double-check entries and sign
+        physically in ink where required.
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>
+          <strong>ClearForm</strong> — Independently solo-developed by <strong>David Evans</strong> ·
+          MIT Open Source.
+        </span>
+        <div style="display: flex; gap: 0.85rem; flex-wrap: wrap;">
+          <a href="/">Home</a>
+          <a href="/feedback">Feedback</a>
+          <a href="/.well-known/security.txt">Security.txt</a>
+          <a href="https://github.com/kingtuts1066/clearform" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

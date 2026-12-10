@@ -818,6 +818,13 @@ export const App: React.FC = () => {
               >
                 Send Feedback
               </a>
+              <a
+                href="/privacy.html"
+                className="btn btn-compact"
+                style={{ minHeight: 28, fontSize: '0.78rem' }}
+              >
+                Privacy
+              </a>
               <button
                 type="button"
                 className="btn btn-compact"
