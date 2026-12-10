@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { RefreshCw, ShieldCheck, AlertTriangle, Trash2 } from 'lucide-react';
+import { RefreshCw, ShieldCheck, AlertTriangle, Trash2, Download, Cpu } from 'lucide-react';
 import { AI_PROVIDER_PRESETS, useSettingsStore } from '../state/settingsStore';
-import { discoverModels } from '../ai/client';
+import { discoverModels, isBuiltInBrowserAi } from '../ai/client';
+import {
+  BUILTIN_BROWSER_MODELS,
+  browserLlm,
+  type BrowserLlmProgress,
+} from '../ai/browserLlmClient';
 import { isLoopbackEndpoint, platform, type PlatformDraftInfo } from '../platform/adapter';
 import { listLocalTtsVoices } from '../speech/tts';
 import type { AiSettings, SpeechSettings, ThemeId } from '../types';
@@ -17,6 +22,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, onR
   const [models, setModels] = useState<string[]>([]);
   const [modelStatus, setModelStatus] = useState('');
   const [drafts, setDrafts] = useState<PlatformDraftInfo[]>([]);
+  const [browserAiProgress, setBrowserAiProgress] = useState<BrowserLlmProgress>(
+    browserLlm.getProgress()
+  );
 
   const accessibility = useSettingsStore((s) => s.accessibility);
   const ai = useSettingsStore((s) => s.ai);
@@ -27,6 +35,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, onR
   const updateSpeech = useSettingsStore((s) => s.updateSpeech);
 
   useEffect(() => {
+    return browserLlm.subscribe(setBrowserAiProgress);
+  }, []);
+
+  useEffect(() => {
     if (open && tab === 'drafts') {
       platform.listDrafts().then(setDrafts).catch(() => setDrafts([]));
     }
@@ -34,7 +46,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, onR
 
   if (!open) return null;
 
-  const aiIsLocal = isLoopbackEndpoint(ai.baseUrl);
+  const usingBuiltinAi = isBuiltInBrowserAi(ai);
+  const aiIsLocal = usingBuiltinAi || isLoopbackEndpoint(ai.baseUrl);
   const voices = listLocalTtsVoices();
 
   const handleDiscoverModels = async () => {
@@ -202,99 +215,209 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, onR
               </p>
             </div>
 
-            <div>
-              <label htmlFor="ai-url" className="field-label">
-                OpenAI-Compatible Base URL
-              </label>
-              <input
-                id="ai-url"
-                className="input"
-                value={ai.baseUrl}
-                onChange={(e) => updateAi({ baseUrl: e.target.value })}
-              />
-              <div style={{ marginTop: 6, fontSize: '0.82rem' }}>
-                {aiIsLocal ? (
-                  <span style={{ color: 'var(--success)', fontWeight: 700 }}>
-                    <ShieldCheck size={16} style={{ verticalAlign: 'middle', marginRight: 4 }} />
-                    Local loopback address — document data never leaves this device.
-                  </span>
-                ) : (
-                  <div
-                    className="card card-subtle"
-                    style={{ borderColor: 'var(--warning)', background: 'var(--warning-soft)' }}
+            {usingBuiltinAi ? (
+              <div className="card card-subtle" style={{ borderColor: 'var(--success)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                  <strong style={{ color: 'var(--success)' }}>
+                    <Cpu size={16} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: 6 }} />
+                    100% On-Device Browser AI (Zero Setup)
+                  </strong>
+                  {browserAiProgress.backend && (
+                    <span className="badge badge-success">
+                      {browserAiProgress.backend.toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                  No Ollama, no PowerShell, and no external server needed. ClearForm downloads a
+                  compact open-source model once into your browser cache and runs it privately on
+                  your own device — your forms never leave your computer.
+                </p>
+
+                <div>
+                  <label htmlFor="builtin-model-select" className="field-label">
+                    Choose On-Device Model
+                  </label>
+                  <select
+                    id="builtin-model-select"
+                    className="select"
+                    value={ai.browserModelId || BUILTIN_BROWSER_MODELS[0].id}
+                    onChange={(e) => updateAi({ browserModelId: e.target.value })}
                   >
-                    <strong style={{ color: 'var(--warning)' }}>
-                      <AlertTriangle size={15} style={{ verticalAlign: 'middle', marginRight: 4 }} />
-                      External Network Endpoint Detected
-                    </strong>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                      <input
-                        type="checkbox"
-                        checked={ai.allowExternalEndpoint}
-                        onChange={(e) => updateAi({ allowExternalEndpoint: e.target.checked })}
-                        style={{ width: 20, height: 20 }}
-                      />
-                      I explicitly consent to send document excerpts to this non-local server.
-                    </label>
+                    {BUILTIN_BROWSER_MODELS.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label} ({m.sizeHint})
+                      </option>
+                    ))}
+                  </select>
+                  <p style={{ margin: '0.3rem 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    {BUILTIN_BROWSER_MODELS.find((m) => m.id === ai.browserModelId)?.description ??
+                      BUILTIN_BROWSER_MODELS[0].description}
+                  </p>
+                </div>
+
+                {/* Live Download / Ready Progress */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 700 }}>
+                    Status: {browserAiProgress.status}
+                    {browserAiProgress.state === 'loading'
+                      ? ` (${Math.round(browserAiProgress.progress * 100)}%)`
+                      : ''}
                   </div>
-                )}
-              </div>
-            </div>
+                  {browserAiProgress.state === 'loading' && (
+                    <div
+                      role="progressbar"
+                      aria-valuenow={Math.round(browserAiProgress.progress * 100)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      style={{
+                        height: 10,
+                        borderRadius: 999,
+                        background: 'var(--bg-panel)',
+                        border: '1px solid var(--border-color)',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${Math.round(browserAiProgress.progress * 100)}%`,
+                          height: '100%',
+                          background: 'var(--accent)',
+                          transition: 'width 0.2s ease',
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.5rem', alignItems: 'end' }}>
-              <div>
-                <label htmlFor="ai-model" className="field-label">
-                  Model Name
-                </label>
-                <input
-                  id="ai-model"
-                  className="input"
-                  value={ai.model}
-                  onChange={(e) => updateAi({ model: e.target.value })}
-                  list="discovered-models-list"
-                />
-                <datalist id="discovered-models-list">
-                  {models.map((m) => (
-                    <option key={m} value={m} />
-                  ))}
-                </datalist>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <button
+                    type="button"
+                    className="btn btn-compact btn-primary"
+                    disabled={browserAiProgress.state === 'loading' || browserAiProgress.state === 'generating'}
+                    onClick={() => {
+                      void browserLlm
+                        .preload(ai.browserModelId || BUILTIN_BROWSER_MODELS[0].id)
+                        .catch(() => {});
+                    }}
+                  >
+                    <Download size={15} aria-hidden="true" />
+                    {browserAiProgress.state === 'ready'
+                      ? 'Model Ready (Cached Locally)'
+                      : browserAiProgress.state === 'loading'
+                        ? 'Downloading…'
+                        : 'Download & Prepare Model Now'}
+                  </button>
+                  {browserAiProgress.state === 'ready' && (
+                    <button
+                      type="button"
+                      className="btn btn-compact"
+                      onClick={() => {
+                        void browserLlm.unload();
+                      }}
+                    >
+                      Unload from Memory
+                    </button>
+                  )}
+                </div>
               </div>
-              <button type="button" className="btn" onClick={handleDiscoverModels}>
-                <RefreshCw size={16} />
-                Check &amp; List Models
-              </button>
-            </div>
-            {modelStatus && <p style={{ margin: 0, fontSize: '0.82rem' }}>{modelStatus}</p>}
+            ) : (
+              <>
+                <div>
+                  <label htmlFor="ai-url" className="field-label">
+                    OpenAI-Compatible Base URL
+                  </label>
+                  <input
+                    id="ai-url"
+                    className="input"
+                    value={ai.baseUrl}
+                    onChange={(e) => updateAi({ baseUrl: e.target.value })}
+                  />
+                  <div style={{ marginTop: 6, fontSize: '0.82rem' }}>
+                    {aiIsLocal ? (
+                      <span style={{ color: 'var(--success)', fontWeight: 700 }}>
+                        <ShieldCheck size={16} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                        Local loopback address — document data never leaves this device.
+                      </span>
+                    ) : (
+                      <div
+                        className="card card-subtle"
+                        style={{ borderColor: 'var(--warning)', background: 'var(--warning-soft)' }}
+                      >
+                        <strong style={{ color: 'var(--warning)' }}>
+                          <AlertTriangle size={15} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                          External Network Endpoint Detected
+                        </strong>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                          <input
+                            type="checkbox"
+                            checked={ai.allowExternalEndpoint}
+                            onChange={(e) => updateAi({ allowExternalEndpoint: e.target.checked })}
+                            style={{ width: 20, height: 20 }}
+                          />
+                          I explicitly consent to send document excerpts to this non-local server.
+                        </label>
+                      </div>
+                    )}
+                  </div>
+                </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
-              <div>
-                <label htmlFor="ai-ctx" className="field-label">
-                  Context Length (tokens)
-                </label>
-                <input
-                  id="ai-ctx"
-                  type="number"
-                  min={2048}
-                  max={131072}
-                  className="input"
-                  value={ai.contextLength}
-                  onChange={(e) => updateAi({ contextLength: Number(e.target.value) || 8192 })}
-                />
-              </div>
-              <div>
-                <label htmlFor="ai-key" className="field-label">
-                  Optional Auth Token / API Key
-                </label>
-                <input
-                  id="ai-key"
-                  type="password"
-                  className="input"
-                  value={ai.apiKey}
-                  placeholder="Leave blank for local Ollama"
-                  onChange={(e) => updateAi({ apiKey: e.target.value })}
-                />
-              </div>
-            </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.5rem', alignItems: 'end' }}>
+                  <div>
+                    <label htmlFor="ai-model" className="field-label">
+                      Model Name
+                    </label>
+                    <input
+                      id="ai-model"
+                      className="input"
+                      value={ai.model}
+                      onChange={(e) => updateAi({ model: e.target.value })}
+                      list="discovered-models-list"
+                    />
+                    <datalist id="discovered-models-list">
+                      {models.map((m) => (
+                        <option key={m} value={m} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <button type="button" className="btn" onClick={handleDiscoverModels}>
+                    <RefreshCw size={16} />
+                    Check &amp; List Models
+                  </button>
+                </div>
+                {modelStatus && <p style={{ margin: 0, fontSize: '0.82rem' }}>{modelStatus}</p>}
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                  <div>
+                    <label htmlFor="ai-ctx" className="field-label">
+                      Context Length (tokens)
+                    </label>
+                    <input
+                      id="ai-ctx"
+                      type="number"
+                      min={2048}
+                      max={131072}
+                      className="input"
+                      value={ai.contextLength}
+                      onChange={(e) => updateAi({ contextLength: Number(e.target.value) || 8192 })}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ai-key" className="field-label">
+                      Optional Auth Token / API Key
+                    </label>
+                    <input
+                      id="ai-key"
+                      type="password"
+                      className="input"
+                      value={ai.apiKey}
+                      placeholder="Leave blank for local Ollama"
+                      onChange={(e) => updateAi({ apiKey: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         )}
 

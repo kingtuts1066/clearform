@@ -6,7 +6,7 @@
  *  - Translate user answers into the document's required language WITH a back-translation
  *    so the user can review and explicitly approve before inserting into the PDF overlay.
  */
-import { platform } from '../platform/adapter';
+import { runConfiguredAiChat } from '../ai/client';
 import { HARDENED_SYSTEM_PROMPT, wrapUntrustedDocumentData } from '../ai/sanitizer';
 import type { AiSettings } from '../types';
 
@@ -52,13 +52,9 @@ export async function translateTextForUser(params: {
   const srcName = languageNameForCode(sourceLanguage);
   const dstName = languageNameForCode(targetLanguage);
 
-  const res = await platform.aiChatCompletion({
-    baseUrl: ai.baseUrl,
-    model: ai.model,
-    apiKey: ai.apiKey,
-    allowExternal: ai.allowExternalEndpoint,
+  const res = await runConfiguredAiChat(ai, {
     temperature: 0.1,
-    maxTokens: 500,
+    maxTokens: 420,
     messages: [
       { role: 'system', content: HARDENED_SYSTEM_PROMPT },
       {

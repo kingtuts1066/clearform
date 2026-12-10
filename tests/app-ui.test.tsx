@@ -39,7 +39,7 @@ describe('ClearForm Home Page, legal disclaimer, and accessible workspace workfl
     expect(screen.getByRole('button', { name: /ClearForm — Return to Home page/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Open PDF Document/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Scan Paper Form/i })).toBeInTheDocument();
-    expect(screen.getByText(/Local AI \(localhost\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Built-In Local AI \(On-Device\)/i)).toBeInTheDocument();
 
     // Open Connected Guidance Hub tab and load sample official guide
     fireEvent.click(screen.getByRole('tab', { name: /Guidance/i }));

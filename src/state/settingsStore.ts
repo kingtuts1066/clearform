@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { AccessibilitySettings, AiSettings, SpeechSettings } from '../types';
+import { BUILTIN_BROWSER_MODELS } from '../ai/browserLlmClient';
 
 const SETTINGS_STORAGE_KEY = 'clearform_settings_v1';
 
@@ -7,17 +8,23 @@ export const AI_PROVIDER_PRESETS: Record<
   AiSettings['providerPreset'],
   { label: string; baseUrl: string; defaultModel: string; hint: string }
 > = {
+  'browser-builtin': {
+    label: 'Built-In Browser AI (No Install Required — Recommended)',
+    baseUrl: 'browser://local-webgpu-wasm',
+    defaultModel: BUILTIN_BROWSER_MODELS[0].id,
+    hint: 'Runs 100% locally inside your browser (WebGPU or CPU fallback). Zero setup, zero CORS issues, and your document data never leaves your device.',
+  },
   ollama: {
-    label: 'Ollama (Local)',
+    label: 'Ollama (Local Server)',
     baseUrl: 'http://localhost:11434/v1',
     defaultModel: 'llama3.2',
-    hint: 'Runs locally via Ollama. In the browser edition, start Ollama with OLLAMA_ORIGINS=* if CORS blocks requests.',
+    hint: 'Desktop app connects automatically. In a web browser, allow ClearForm in Ollama first — in Windows PowerShell: [Environment]::SetEnvironmentVariable("OLLAMA_ORIGINS","https://clear-form.uk,http://localhost:*","User") then restart Ollama.',
   },
   lmstudio: {
-    label: 'LM Studio (Local)',
+    label: 'LM Studio (Local Server)',
     baseUrl: 'http://localhost:1234/v1',
     defaultModel: 'local-model',
-    hint: 'Enable Local Server and CORS inside LM Studio Developer tab.',
+    hint: 'Turn on Local Server and switch on "Enable CORS" inside LM Studio Developer settings (no terminal needed).',
   },
   llamacpp: {
     label: 'llama.cpp Server (Local)',
@@ -64,10 +71,11 @@ const DEFAULT_ACCESSIBILITY: AccessibilitySettings = {
 
 const DEFAULT_AI: AiSettings = {
   enabled: true,
-  providerPreset: 'ollama',
+  providerPreset: 'browser-builtin',
   baseUrl: 'http://localhost:11434/v1',
   model: 'llama3.2',
-  contextLength: 8192,
+  browserModelId: BUILTIN_BROWSER_MODELS[0].id,
+  contextLength: 4096,
   apiKey: '',
   allowExternalEndpoint: false,
 };
@@ -149,12 +157,20 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
 
   applyAiPreset: (preset) => {
     const cfg = AI_PROVIDER_PRESETS[preset];
-    const next: AiSettings = {
-      ...get().ai,
-      providerPreset: preset,
-      baseUrl: cfg.baseUrl,
-      model: cfg.defaultModel || get().ai.model,
-    };
+    const current = get().ai;
+    const next: AiSettings =
+      preset === 'browser-builtin'
+        ? {
+            ...current,
+            providerPreset: preset,
+            browserModelId: current.browserModelId || BUILTIN_BROWSER_MODELS[0].id,
+          }
+        : {
+            ...current,
+            providerPreset: preset,
+            baseUrl: cfg.baseUrl,
+            model: cfg.defaultModel || current.model,
+          };
     set({ ai: next });
     persist({ accessibility: get().accessibility, ai: next, speech: get().speech });
   },

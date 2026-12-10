@@ -3,6 +3,7 @@
  * Works with Ollama, LM Studio, llama.cpp, WiCi Infer, and any OpenAI-compatible server.
  */
 import { platform } from '../platform/adapter';
+import { BUILTIN_BROWSER_MODELS, browserLlm } from './browserLlmClient';
 import type {
   AiExplanationResult,
   AiSettings,
@@ -32,8 +33,63 @@ function tryParseJsonBlock<T>(raw: string): T | null {
   }
 }
 
+export function isBuiltInBrowserAi(ai: AiSettings): boolean {
+  return ai.providerPreset === 'browser-builtin';
+}
+
 export async function discoverModels(ai: AiSettings): Promise<string[]> {
-  return platform.aiListModels(ai.baseUrl, ai.apiKey, ai.allowExternalEndpoint);
+  if (isBuiltInBrowserAi(ai)) {
+    return BUILTIN_BROWSER_MODELS.map((m) => m.id);
+  }
+  try {
+    return await platform.aiListModels(ai.baseUrl, ai.apiKey, ai.allowExternalEndpoint);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/failed to fetch/i.test(msg) && !platform.isDesktop()) {
+      throw new Error(
+        'Could not reach your local AI server from the browser (usually blocked by Ollama CORS). Switch to "Built-In Browser AI" above for zero-setup AI, or enable CORS in Ollama / LM Studio.'
+      );
+    }
+    throw err;
+  }
+}
+
+export async function runConfiguredAiChat(
+  ai: AiSettings,
+  params: {
+    messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>;
+    temperature?: number;
+    maxTokens?: number;
+  }
+): Promise<{ content: string; model: string; isLocal: boolean }> {
+  if (isBuiltInBrowserAi(ai)) {
+    return browserLlm.chatCompletion({
+      modelId: ai.browserModelId || BUILTIN_BROWSER_MODELS[0].id,
+      messages: params.messages,
+      temperature: params.temperature ?? 0.2,
+      maxTokens: params.maxTokens ?? 420,
+    });
+  }
+
+  try {
+    return await platform.aiChatCompletion({
+      baseUrl: ai.baseUrl,
+      model: ai.model,
+      apiKey: ai.apiKey,
+      allowExternal: ai.allowExternalEndpoint,
+      temperature: params.temperature ?? 0.2,
+      maxTokens: params.maxTokens,
+      messages: params.messages,
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/failed to fetch/i.test(msg) && !platform.isDesktop()) {
+      throw new Error(
+        'Browser could not connect to your local AI server (CORS blocked or server stopped). Open Settings → Local AI and choose "Built-In Browser AI" for zero-setup AI, or allow https://clear-form.uk in Ollama/LM Studio.'
+      );
+    }
+    throw err;
+  }
 }
 
 /**
@@ -105,13 +161,9 @@ Respond ONLY as valid JSON with this exact shape:
   "aiInterpretationNote": "Clarify which part is your plain-language interpretation vs. official guidance"
 }`;
 
-  const res = await platform.aiChatCompletion({
-    baseUrl: ai.baseUrl,
-    model: ai.model,
-    apiKey: ai.apiKey,
-    allowExternal: ai.allowExternalEndpoint,
+  const res = await runConfiguredAiChat(ai, {
     temperature: 0.15,
-    maxTokens: 700,
+    maxTokens: isBuiltInBrowserAi(ai) ? 420 : 700,
     messages: [
       { role: 'system', content: HARDENED_SYSTEM_PROMPT },
       { role: 'user', content: userPrompt },
@@ -200,13 +252,9 @@ export async function askDocumentQuestionWithAi(params: {
       )
     : 'None available.';
 
-  const res = await platform.aiChatCompletion({
-    baseUrl: ai.baseUrl,
-    model: ai.model,
-    apiKey: ai.apiKey,
-    allowExternal: ai.allowExternalEndpoint,
+  const res = await runConfiguredAiChat(ai, {
     temperature: 0.2,
-    maxTokens: 750,
+    maxTokens: isBuiltInBrowserAi(ai) ? 420 : 750,
     messages: [
       { role: 'system', content: HARDENED_SYSTEM_PROMPT },
       {
@@ -259,13 +307,9 @@ export async function runAiConsistencyReview(params: {
 
   if (!summaryLines.trim()) return [];
 
-  const res = await platform.aiChatCompletion({
-    baseUrl: ai.baseUrl,
-    model: ai.model,
-    apiKey: ai.apiKey,
-    allowExternal: ai.allowExternalEndpoint,
+  const res = await runConfiguredAiChat(ai, {
     temperature: 0.1,
-    maxTokens: 650,
+    maxTokens: isBuiltInBrowserAi(ai) ? 420 : 650,
     messages: [
       { role: 'system', content: HARDENED_SYSTEM_PROMPT },
       {

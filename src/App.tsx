@@ -29,7 +29,7 @@ import { exportCompletedPdf } from './pdf/exporter';
 import { createSamplePracticePoaPdf } from './pdf/samplePoa';
 import { detectAllFormFields } from './detection/pipeline';
 import { pageLikelyNeedsOcr, runLocalOcrOnPage } from './detection/ocr';
-import { askDocumentQuestionWithAi, explainFieldWithAi } from './ai/client';
+import { askDocumentQuestionWithAi, explainFieldWithAi, isBuiltInBrowserAi } from './ai/client';
 import { startDictationSession, type ActiveDictationSession } from './speech/stt';
 import { parseVoiceUtterance } from './speech/commands';
 import { speakTextAloud } from './speech/tts';
@@ -506,14 +506,17 @@ export const App: React.FC = () => {
   };
 
   const currentPageNeedsOcr = Boolean(originalPdfBytes) && pageLikelyNeedsOcr(pageTexts[currentPage]);
-  const aiIsLocal = isLoopbackEndpoint(ai.baseUrl);
+  const usingBuiltinAi = isBuiltInBrowserAi(ai);
+  const aiIsLocal = usingBuiltinAi || isLoopbackEndpoint(ai.baseUrl);
   const privacyLabel = !ai.enabled
     ? '100% Local Offline'
-    : aiIsLocal
-      ? 'Local AI (localhost)'
-      : ai.allowExternalEndpoint
-        ? 'External AI (Opted In)'
-        : '100% Local (External Blocked)';
+    : usingBuiltinAi
+      ? 'Built-In Local AI (On-Device)'
+      : aiIsLocal
+        ? 'Local AI (localhost)'
+        : ai.allowExternalEndpoint
+          ? 'External AI (Opted In)'
+          : '100% Local (External Blocked)';
 
   return (
     <div className={viewMode === 'home' ? 'landing-root' : 'app-shell'} data-pdf-rev={pdfReadyVersion}>

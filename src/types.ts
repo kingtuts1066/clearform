@@ -148,9 +148,11 @@ export type ThemeId = 'light' | 'dark' | 'high-contrast-light' | 'high-contrast-
 
 export interface AiSettings {
   enabled: boolean;
-  providerPreset: 'ollama' | 'lmstudio' | 'llamacpp' | 'wici' | 'custom';
+  providerPreset: 'browser-builtin' | 'ollama' | 'lmstudio' | 'llamacpp' | 'wici' | 'custom';
   baseUrl: string;
   model: string;
+  /** Model ID used when providerPreset === 'browser-builtin' */
+  browserModelId: string;
   contextLength: number;
   apiKey: string;
   allowExternalEndpoint: boolean;

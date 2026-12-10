@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Sparkles,
   BookOpen,
@@ -14,7 +14,8 @@ import {
 } from 'lucide-react';
 import { useProjectStore } from '../state/projectStore';
 import { useSettingsStore } from '../state/settingsStore';
-import { askDocumentQuestionWithAi, explainFieldWithAi } from '../ai/client';
+import { askDocumentQuestionWithAi, explainFieldWithAi, isBuiltInBrowserAi } from '../ai/client';
+import { browserLlm, type BrowserLlmProgress } from '../ai/browserLlmClient';
 import { createGuidanceDocumentFromPages } from '../ai/guidanceIndex';
 import { loadPdfDocument, extractPageText } from '../pdf/renderer';
 import {
@@ -57,6 +58,11 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
   const [draftInUserLang, setDraftInUserLang] = useState('');
   const [translationReview, setTranslationReview] = useState<VerifiedTranslationResult | null>(null);
   const [translatedQuestion, setTranslatedQuestion] = useState<string | null>(null);
+  const [browserAiProgress, setBrowserAiProgress] = useState<BrowserLlmProgress>(
+    browserLlm.getProgress()
+  );
+
+  useEffect(() => browserLlm.subscribe(setBrowserAiProgress), []);
 
   const overlays = useProjectStore((s) => s.overlays);
   const selectedFieldId = useProjectStore((s) => s.selectedFieldId);
@@ -73,7 +79,8 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
   const updateSpeech = useSettingsStore((s) => s.updateSpeech);
 
   const selectedField = overlays.find((f) => f.id === selectedFieldId);
-  const isLocalAi = isLoopbackEndpoint(ai.baseUrl);
+  const usingBuiltinAi = isBuiltInBrowserAi(ai);
+  const isLocalAi = usingBuiltinAi || isLoopbackEndpoint(ai.baseUrl);
 
   const handleExplainSelected = async () => {
     if (!selectedField) {
@@ -265,9 +272,47 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
             AI Document Assistant
           </strong>
           <span className={`badge ${isLocalAi ? 'badge-success' : 'badge-warning'}`}>
-            {isLocalAi ? 'Local Endpoint' : 'External Endpoint'}
+            {usingBuiltinAi ? 'Built-In On-Device AI' : isLocalAi ? 'Local Endpoint' : 'External Endpoint'}
           </span>
         </div>
+
+        {usingBuiltinAi &&
+          (browserAiProgress.state === 'loading' || browserAiProgress.state === 'generating') && (
+            <div className="card card-subtle" style={{ fontSize: '0.82rem' }}>
+              <strong>
+                {browserAiProgress.status}
+                {browserAiProgress.state === 'loading'
+                  ? ` (${Math.round(browserAiProgress.progress * 100)}%)`
+                  : ''}
+              </strong>
+              {browserAiProgress.state === 'loading' && (
+                <div
+                  role="progressbar"
+                  aria-valuenow={Math.round(browserAiProgress.progress * 100)}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  style={{
+                    height: 8,
+                    borderRadius: 999,
+                    background: 'var(--bg-panel)',
+                    border: '1px solid var(--border-color)',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${Math.round(browserAiProgress.progress * 100)}%`,
+                      height: '100%',
+                      background: 'var(--accent)',
+                    }}
+                  />
+                </div>
+              )}
+              <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                First-time model download is cached locally — future visits start instantly offline.
+              </span>
+            </div>
+          )}
 
         <button
           type="button"
