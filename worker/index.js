@@ -18,10 +18,6 @@ export default {
       return jsonResponse({ ok: false, error: 'Method not allowed.' }, 405);
     }
 
-    if (url.pathname === '/feedback' || url.pathname === '/feedback/') {
-      return Response.redirect(new URL('/feedback.html', request.url).toString(), 301);
-    }
-
     return env.ASSETS.fetch(request);
   },
 };

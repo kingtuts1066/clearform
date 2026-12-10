@@ -279,7 +279,7 @@ export async function handleFeedbackPost(request, env, deps = {}) {
   // Silently accept honeypot bot submissions without saving or emailing
   if (check.isSpam) {
     if (acceptsHtml) {
-      return Response.redirect(new URL('/feedback.html?sent=1', request.url).toString(), 303);
+      return Response.redirect(new URL('/feedback?sent=1', request.url).toString(), 303);
     }
     return jsonResponse({ ok: true, id: 'ignored' }, 200);
   }
